@@ -2,12 +2,17 @@ import { useEffect, useRef } from "react";
 import { Client } from "@stomp/stompjs";
 import { WS_URL } from "./config";
 
-function useGameSocket(gameCode, onEvent) {
+function useGameSocket(gameCode, onEvent, onConnected) {
   const onEventRef = useRef(onEvent);
+  const onConnectedRef = useRef(onConnected);
 
   useEffect(() => {
     onEventRef.current = onEvent;
   }, [onEvent]);
+
+  useEffect(() => {
+    onConnectedRef.current = onConnected;
+  }, [onConnected]);
 
   useEffect(() => {
     if (!gameCode) return;
@@ -18,14 +23,12 @@ function useGameSocket(gameCode, onEvent) {
         client.subscribe(`/topic/game/${gameCode}`, (frame) => {
           onEventRef.current(JSON.parse(frame.body));
         });
+        onConnectedRef.current?.();
       },
     });
 
     client.activate();
-
-    return () => {
-      client.deactivate();
-    };
+    return () => client.deactivate();
   }, [gameCode]);
 }
 

@@ -6,7 +6,7 @@ A host starts a quiz on a computer, the questions are displayed on a large scree
 
 The project is built as a learning project to explore modern frontend and backend development, real-time communication and full-stack application architecture.
 
-> **Status:** phases 0 to 12 and 14 are complete. The app works end to end on a local network, including on real phones. Phases 13, 15 and 16 are still to do. See [Development Roadmap](#development-roadmap).
+> **Status:** phases 0 to 12 and 14 are complete. The app works end to end on a local network, including on real phones. Phase 15 is in progress; phases 13 and 16 remain planned. See [Development Roadmap](#development-roadmap).
 
 ## Features
 
@@ -20,6 +20,7 @@ The project is built as a learning project to explore modern frontend and backen
 * Unique game codes and a player lobby
 * Join a game with a game code and a name, no account needed
 * Each player receives a private, game-scoped UUID token on joining; answer submissions use that token instead of the player's public name
+* Player sessions, including answer state, are restored after a page refresh
 * Mobile-first player interface
 * Dedicated large-screen interface (wider layout, large game code and timer)
 * Host control panel
@@ -123,6 +124,7 @@ The backend is the authoritative source for the game state. Clients do not decid
 * JUnit 5, Mockito and AssertJ (unit tests for the game and quiz services)
 * Integration tests with a running server, including WebSocket delivery over STOMP
 * A concurrency test for simultaneous answers
+* A Playwright end-to-end test that creates its own host, quiz and game, then verifies player-state recovery after refresh
 
 ### Development
 
@@ -313,14 +315,14 @@ The project is developed in phases. ✅ means done.
   Still open from this phase: animations and leaderboard animations.
 * ⬜ **Phase 13, Additional features.** Possible additions: image and music questions, true/false questions, teams, QR-code joining, random questions and answer order, categories, difficulty levels, bonus questions, avatars, power-ups.
 * ✅ **Phase 14, Testing.** Backend logic, REST endpoints, WebSocket communication, state transitions, scoring and many simultaneous players, including a real concurrency test.
-* ⬜ **Phase 15, Security and error handling.** Per-game player-token authentication and excluding player tokens/game ownership IDs from broadcast events are implemented. Remaining: keeping state after a page refresh, disconnecting players and hosts, late and repeated answers, invalid requests and WebSocket disconnects.
+* ⬜ **Phase 15, Security and error handling.** Per-game player-token authentication, excluding player tokens/game ownership IDs from broadcast events, and player-state recovery after a page refresh are implemented. Remaining: disconnecting players and hosts, late and repeated answers, invalid requests and WebSocket disconnects.
 * ⬜ **Phase 16, Deployment.** Frontend, backend and database hosting, environment variables, HTTPS, production WebSockets and a strict CORS configuration.
 
 ## Known Issues and Next Steps
 
-* A player who refreshes the page during a game loses their state (Phase 15).
 * There are no intermediate top 5 standings yet. The leaderboard after each question shows every player.
 * If a login token expires while a page is open, the user is sent to the login page but not back to the page they were on afterwards.
+* Continue Phase 15 with disconnect handling and the remaining answer/request edge cases.
 
 ## Learning Goals
 

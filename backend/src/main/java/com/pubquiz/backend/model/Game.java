@@ -102,6 +102,7 @@ public class Game {
         currentQuestionIndex++;
         gameState = "QUESTION_ACTIVE";
         playersWhoAnswered.clear();
+        players.forEach(Player::clearLastSubmittedAnswer);
         questionStartTime = System.currentTimeMillis();
         questionDeadline = questionStartTime + (durationSeconds * 1000L);
     }

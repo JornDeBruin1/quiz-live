@@ -48,3 +48,9 @@ export function submitAnswer(gameCode, playerToken, answer) {
 export function showResults(gameCode) {
   return request(`/games/${gameCode}/show-results`, { method: "POST" });
 }
+
+export function getPlayerSession(gameCode, playerToken) {
+  return request(`/games/${gameCode}/players/session`, {
+    headers: { "X-Player-Token": playerToken },
+  });
+}

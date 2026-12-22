@@ -80,6 +80,28 @@ paths:
           description: Deze naam is al in gebruik in dit spel
         '410':
           description: Het spel is al afgelopen
+  /api/games/{code}/players/session:
+    get:
+      tags: [games]
+      operationId: getPlayerSession
+      summary: Herstel de sessie van een speler
+      parameters:
+        - $ref: '#/components/parameters/GameCode'
+        - name: X-Player-Token
+          in: header
+          required: true
+          schema:
+            type: string
+            maxLength: 36
+      responses:
+        '200':
+          description: De huidige spelstatus voor deze speler
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlayerSessionResponse'
+        '404':
+          description: Spel of speler niet gevonden
 
   /api/games/{code}/next-question:
     post:
@@ -452,3 +474,60 @@ components:
           type: string
           maxLength: 36
           description: Privé UUID-token van deze speler
+    PlayerSessionResponse:
+      type: object
+      required:
+        - playerName
+        - gameState
+        - hasAnswered
+        - selectedAnswer
+        - currentQuestion
+        - questionResult
+        - finalStandings
+      properties:
+        playerName:
+          type: string
+        gameState:
+          $ref: '#/components/schemas/GameState'
+        hasAnswered:
+          type: boolean
+        selectedAnswer:
+          type: string
+          nullable: true
+        currentQuestion:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/PlayerQuestionSnapshot'
+        questionResult:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/PlayerQuestionResult'
+        finalStandings:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlayerResponse'
+
+    PlayerQuestionSnapshot:
+      type: object
+      required: [text, answers, deadline]
+      properties:
+        text:
+          type: string
+        answers:
+          type: array
+          items:
+            type: string
+        deadline:
+          type: integer
+          format: int64
+
+    PlayerQuestionResult:
+      type: object
+      required: [correctAnswer, leaderboard]
+      properties:
+        correctAnswer:
+          type: string
+        leaderboard:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlayerResponse'

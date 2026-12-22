@@ -1,23 +1,48 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import JoinScreen from "../JoinScreen";
 import PlayerGame from "./PlayerGame";
+import {
+  clearPlayerSession,
+  loadPlayerSession,
+  savePlayerSession,
+} from "../api/playerSession";
 
 function PlayerPage() {
-  const [player, setPlayer] = useState(null);
-  const [gameCode, setGameCode] = useState(null);
+  const [session, setSession] = useState(loadPlayerSession);
+  const [notice, setNotice] = useState(null);
 
-  function handleJoined(joinedPlayer, joinedGameCode) {
-    setPlayer(joinedPlayer);
-    setGameCode(joinedGameCode);
+  function handleJoined(player, gameCode) {
+    const nextSession = {
+      gameCode,
+      player: { name: player.name, token: player.token },
+    };
+
+    setSession(nextSession);
+    setNotice(null);
+
+    try {
+      savePlayerSession(nextSession);
+    } catch (error) {
+      console.error("Could not save player session:", error);
+      setNotice("Je sessie kan niet worden bewaard voor een paginaverversing.");
+    }
   }
+
+  const handleInvalidSession = useCallback(() => {
+    clearPlayerSession();
+    setSession(null);
+    setNotice("Je vorige spelsessie is verlopen. Doe opnieuw mee.");
+  }, []);
 
   return (
     <div className="player-page">
-      {player ? (
+      {notice && <p role="status">{notice}</p>}
+      {session ? (
         <PlayerGame
-          gameCode={gameCode}
-          playerName={player.name}
-          playerToken={player.token}
+          gameCode={session.gameCode}
+          playerName={session.player.name}
+          playerToken={session.player.token}
+          onInvalidSession={handleInvalidSession}
         />
       ) : (
         <JoinScreen onJoined={handleJoined} />

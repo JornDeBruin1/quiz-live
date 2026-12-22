@@ -34,6 +34,7 @@ public class SecurityConfig {
                         // spelers en scherm
                         .requestMatchers(HttpMethod.GET, "/api/games/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/games/*/players", "/api/games/*/answer").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/games/*/players/session").permitAll()
                         // alles wat overblijft is host-werk: ingelogd verplicht
                         .anyRequest().authenticated())
                 .addFilterBefore(new JwtAuthFilter(jwtService), UsernamePasswordAuthenticationFilter.class);

@@ -55,4 +55,19 @@ public class Player {
     public String getToken() {
         return token;
     }
+
+    private String lastSubmittedAnswer;
+
+    @JsonIgnore
+    public String getLastSubmittedAnswer() {
+        return lastSubmittedAnswer;
+    }
+
+    public void recordAnswer(String answer) {
+        this.lastSubmittedAnswer = answer;
+    }
+
+    public void clearLastSubmittedAnswer() {
+        this.lastSubmittedAnswer = null;
+    }
 }

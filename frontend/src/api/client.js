@@ -14,11 +14,11 @@ export function setUnauthorizedHandler(handler) {
   unauthorizedHandler = handler;
 }
 
-export async function request(path, { method = "GET", body } = {}) {
+export async function request(path, { method = "GET", body, headers: extraHeaders = {} } = {},) {
   const hasBody = body !== undefined;
   const token = getToken();
 
-  const headers = {};
+  const headers = { ...extraHeaders };
   if (hasBody) headers["Content-Type"] = "application/json";
   if (token) headers["Authorization"] = `Bearer ${token}`;
 

@@ -6,7 +6,7 @@ import com.pubquiz.backend.api.model.CreateGameRequest;
 import com.pubquiz.backend.api.model.GameResponse;
 import com.pubquiz.backend.api.model.JoinGameRequest;
 import com.pubquiz.backend.api.model.JoinPlayerResponse;
-import com.pubquiz.backend.api.model.PlayerResponse;
+import com.pubquiz.backend.api.model.PlayerSessionResponse;
 import com.pubquiz.backend.config.CurrentHost;
 import com.pubquiz.backend.mapper.GameMapper;
 import com.pubquiz.backend.model.Game;
@@ -96,5 +96,19 @@ public class GameController implements GamesApi {
         }
 
         return ResponseEntity.ok().build();
+    }
+
+    @Override
+    public ResponseEntity<PlayerSessionResponse> getPlayerSession(
+            String code,
+            String xPlayerToken
+    ) {
+        var session = gameService.getPlayerSession(code, xPlayerToken);
+
+        if (session == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(gameMapper.toPlayerSessionResponse(session));
     }
 }

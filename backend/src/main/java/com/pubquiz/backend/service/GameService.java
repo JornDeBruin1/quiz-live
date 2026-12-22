@@ -167,6 +167,7 @@ public class GameService {
         }
 
         game.markPlayerAnswered(playerToken);
+        player.recordAnswer(answer);
 
         Question currentQuestion = getQuestionAt(game, game.getCurrentQuestionIndex());
         boolean isCorrect = currentQuestion.getCorrectAnswer().equals(answer);
@@ -186,6 +187,28 @@ public class GameService {
         }
 
         return true;
+    }
+
+    @Transactional(readOnly = true)
+    public PlayerSessionSnapshot getPlayerSession(String gameCode, String playerToken) {
+        Game game = gameRepository.findById(gameCode).orElse(null);
+        if (game == null) {
+            return null;
+        }
+
+        Player player = game.findPlayerByToken(playerToken);
+        if (player == null) {
+            return null;
+        }
+
+        Question currentQuestion = game.getCurrentQuestionIndex() < 0
+                ? null
+                : getQuestionAt(game, game.getCurrentQuestionIndex());
+
+        return new PlayerSessionSnapshot(game, player, currentQuestion);
+    }
+    
+    public record PlayerSessionSnapshot(Game game, Player player, Question currentQuestion) {
     }
 
     // De timer draait elke seconde en zoekt actieve spellen waarvan de tijd om is.

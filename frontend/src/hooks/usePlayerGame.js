@@ -1,8 +1,10 @@
-import { useState, useCallback } from "react";
+import { useCallback, useRef, useState } from "react";
 import useGameSocket from "../useGameSocket";
-import { submitAnswer } from "../api/gameApi";
+import { getPlayerSession, submitAnswer } from "../api/gameApi";
+import { ApiError } from "../api/client";
 
-function usePlayerGame(gameCode, playerToken) {
+
+function usePlayerGame(gameCode, playerToken, onInvalidSession) {
   const [currentQuestion, setCurrentQuestion] = useState(null);
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [questionResult, setQuestionResult] = useState(null);
@@ -10,12 +12,31 @@ function usePlayerGame(gameCode, playerToken) {
   const [answerFailed, setAnswerFailed] = useState(false);
   const [answeringClosed, setAnsweringClosed] = useState(false);
   const [finalStandings, setFinalStandings] = useState(null);
-  const handleGameEvent = useCallback((event) => {
+  const [hasAnswered, setHasAnswered] = useState(false);
+  const [restoring, setRestoring] = useState(true);
+  const [restoreError, setRestoreError] = useState(null);
+  const readyRef = useRef(false);
+  const pendingEventsRef = useRef([]);
+  const recoveryIdRef = useRef(0);
+  const applySnapshot = useCallback((snapshot) => {
+  setCurrentQuestion(snapshot.currentQuestion);
+  setSelectedAnswer(snapshot.selectedAnswer);
+  setHasAnswered(snapshot.hasAnswered);
+  setQuestionResult(snapshot.questionResult);
+  setGameFinished(snapshot.gameState === "GAME_FINISHED");
+  setAnsweringClosed(snapshot.gameState === "QUESTION_ENDED");
+  setFinalStandings(snapshot.finalStandings);
+  setAnswerFailed(false);
+}, []);
+
+const applyEvent = useCallback((event) => {
   if (event.type === "QUESTION_STARTED") {
     setCurrentQuestion(event.payload);
     setSelectedAnswer(null);
+    setHasAnswered(false);
     setQuestionResult(null);
     setAnsweringClosed(false);
+    setAnswerFailed(false);
   }
 
   if (event.type === "ANSWERING_CLOSED") {
@@ -32,13 +53,56 @@ function usePlayerGame(gameCode, playerToken) {
   }
 }, []);
 
-useGameSocket(gameCode, handleGameEvent);
+const handleGameEvent = useCallback((event) => {
+  if (!readyRef.current) {
+    pendingEventsRef.current.push(event);
+    return;
+  }
+  applyEvent(event);
+}, [applyEvent]);
+
+const restoreSession = useCallback(async () => {
+  const recoveryId = ++recoveryIdRef.current;
+  readyRef.current = false;
+  pendingEventsRef.current = [];
+  setRestoring(true);
+  setRestoreError(null);
+
+  try {
+    const snapshot = await getPlayerSession(gameCode, playerToken);
+    if (recoveryId !== recoveryIdRef.current) return;
+
+    applySnapshot(snapshot);
+    readyRef.current = true;
+
+    for (const event of pendingEventsRef.current) {
+      applyEvent(event);
+    }
+    pendingEventsRef.current = [];
+  } catch (error) {
+    if (recoveryId !== recoveryIdRef.current) return;
+
+    if (error instanceof ApiError && error.status === 404) {
+      onInvalidSession();
+      return;
+    }
+
+    console.error("Spelsessie herstellen mislukt:", error);
+    setRestoreError("Je spelsessie kon niet worden hersteld. Probeer het opnieuw.");
+  } finally {
+    if (recoveryId === recoveryIdRef.current) {
+      setRestoring(false);
+    }
+  }
+}, [gameCode, playerToken, onInvalidSession, applySnapshot, applyEvent]);
+
+useGameSocket(gameCode, handleGameEvent, restoreSession);
 
   async function handleAnswer(answer) {
-    if (selectedAnswer || questionResult || answeringClosed) return;
+  if (!readyRef.current || hasAnswered || questionResult || answeringClosed) return;
 
-    setSelectedAnswer(answer);
-    setAnswerFailed(false);
+  setSelectedAnswer(answer);
+  setHasAnswered(true);
 
     try {
       await submitAnswer(gameCode, playerToken, answer);
@@ -58,6 +122,10 @@ useGameSocket(gameCode, handleGameEvent);
     answerFailed,
     answeringClosed,
     finalStandings,
+    hasAnswered,
+    restoring,
+    restoreError,
+    retryRecovery: restoreSession,
     handleAnswer,
   };
 }

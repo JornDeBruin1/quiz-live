@@ -4,7 +4,7 @@ import PlayerResultView from "../components/PlayerResultView";
 import PlayerAnsweredView from "../components/PlayerAnsweredView";
 import PlayerQuestionView from "../components/PlayerQuestionView";
 
-function PlayerGame({ gameCode, playerName, playerToken }) {
+function PlayerGame({ gameCode, playerName, playerToken, onInvalidSession }) {
   const {
     currentQuestion,
     selectedAnswer,
@@ -13,20 +13,29 @@ function PlayerGame({ gameCode, playerName, playerToken }) {
     answerFailed,
     answeringClosed,
     finalStandings,
+    hasAnswered,
+    restoring,
+    restoreError,
+    retryRecovery,
     handleAnswer,
-  } = usePlayerGame(gameCode, playerToken);
+  } = usePlayerGame(gameCode, playerToken, onInvalidSession);
+
+  if (restoring) {
+    return <p role="status">Spelsessie herstellen...</p>;
+  }
+
+  if (restoreError) {
+    return (
+      <div className="player-game">
+        <p className="error" role="alert">{restoreError}</p>
+        <button onClick={retryRecovery}>Opnieuw proberen</button>
+      </div>
+    );
+  }
 
   if (gameFinished) {
     return (
       <PlayerFinishedView playerName={playerName} standings={finalStandings} />
-    );
-  }
-
-  if (!currentQuestion) {
-    return (
-      <div className="player-game">
-        <p>Wachten tot de host de quiz start...</p>
-      </div>
     );
   }
 
@@ -40,7 +49,15 @@ function PlayerGame({ gameCode, playerName, playerToken }) {
     );
   }
 
-  if (selectedAnswer) {
+  if (!currentQuestion) {
+    return (
+      <div className="player-game">
+        <p>Wachten tot de host de quiz start...</p>
+      </div>
+    );
+  }
+
+  if (hasAnswered) {
     return (
       <PlayerAnsweredView
         deadline={currentQuestion.deadline}
