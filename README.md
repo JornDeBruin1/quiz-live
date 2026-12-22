@@ -117,7 +117,12 @@ The backend is the authoritative source for the game state. Clients do not decid
 
 ### Database
 
-* PostgreSQL
+* PostgreSQL, hosted on Neon
+
+### Hosting
+
+* Frontend: Firebase Hosting (`pubquiz-2026.web.app`)
+* Backend: run locally with Maven; it connects to Neon using the credentials in `backend/local.properties`
 
 ### Testing
 
@@ -169,11 +174,13 @@ The exact structure may still change as the project develops.
 
 ## Getting Started
 
-You need JDK 21, Maven, Node.js and PostgreSQL.
+You need JDK 21, Maven and Node.js.
 
-1. **Database.** Create a local PostgreSQL database called `pubquiz`. Database credentials are kept in `backend/local.properties`, which is not committed to Git.
-2. **Backend.** In `backend/`, run `mvn spring-boot:run`. Run the tests with `mvn test`.
-3. **Frontend.** In `frontend/`, run `npm install` and then `npm run dev`. The app is served on port 5173.
+1. **Database.** Keep the database on Neon. Update `backend/local.properties` (or copy `backend/local .properties.template` if it does not exist) with the Neon JDBC URL (including `?sslmode=require`), username, password and a JWT secret. Make sure the URL is not a localhost address. This file is ignored by Git.
+2. **Backend.** In `backend/`, run `mvn spring-boot:run`. Run the tests with `mvn test`. The backend listens on port 8080 and connects to Neon; it does not require Docker.
+3. **Frontend.** The hosted frontend stays on Firebase. In a browser on the same computer as the backend, its production build uses `http://localhost:8080` for API and WebSocket requests. For local development, in `frontend/`, run `npm install` and then `npm run dev`; the app is served on port 5173.
+
+The Firebase frontend can use the local Maven backend only from a browser on that same computer. Players opening the Firebase site on other devices cannot reach your computer's `localhost`; they need a publicly reachable backend URL, configured as `VITE_API_URL` when building the frontend, and that URL's origin must be added to `ALLOWED_ORIGINS`.
 
 ### Trying it on a phone
 

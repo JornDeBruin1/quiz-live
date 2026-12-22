@@ -1,5 +1,5 @@
 spring.datasource.password=
-spring.datasource.url=
+# Neon connection string; include ?sslmode=require
+spring.datasource.url=jdbc:postgresql://<neon-host>/<database>?sslmode=require
 spring.datasource.username=
-spring.datasource.password=
 jwt.secret=
