@@ -124,7 +124,7 @@ The backend is the authoritative source for the game state. Clients do not decid
 * JUnit 5, Mockito and AssertJ (unit tests for the game and quiz services)
 * Integration tests with a running server, including WebSocket delivery over STOMP
 * A concurrency test for simultaneous answers
-* A Playwright end-to-end test that creates its own host, quiz and game, then verifies player-state recovery after refresh
+* Playwright end-to-end tests for player-state recovery after refresh, host quiz/game creation, the host-screen-player game flow, join validation, and protected host routes
 
 ### Development
 

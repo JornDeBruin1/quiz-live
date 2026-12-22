@@ -67,7 +67,14 @@ test("restores the player through a question, answer, and results after refresh"
   await page.reload();
   await expect(answers.first()).toBeVisible();
 
+  const answerResponsePromise = page.waitForResponse(
+    (response) =>
+      response.url().endsWith(`/games/${gameCode}/answer`) &&
+      response.request().method() === "POST",
+  );
   await answers.getByText("Answer A").click();
+  const answerResponse = await answerResponsePromise;
+  expect(answerResponse.ok()).toBeTruthy();
   await expect(page.getByText("Antwoord verstuurd!")).toBeVisible();
 
   await page.reload();
