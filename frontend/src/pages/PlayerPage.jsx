@@ -14,7 +14,11 @@ function PlayerPage() {
   return (
     <div className="player-page">
       {player ? (
-        <PlayerGame gameCode={gameCode} playerName={player.name} />
+        <PlayerGame
+          gameCode={gameCode}
+          playerName={player.name}
+          playerToken={player.token}
+        />
       ) : (
         <JoinScreen onJoined={handleJoined} />
       )}

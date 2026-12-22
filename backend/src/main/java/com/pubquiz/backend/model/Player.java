@@ -4,6 +4,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.util.UUID;
 
 @Entity
 public class Player {
@@ -17,6 +19,7 @@ public class Player {
     private String name;
     private int score = 0;
     private Long totalAnswerTimeMs = 0L;
+    private String token = UUID.randomUUID().toString();
 
     // Totale antwoordtijd van alle goede antwoorden, voor de volgorde bij gelijke score.
     // Long (niet long): bestaande rijen in de database hebben hier nog NULL.
@@ -46,5 +49,10 @@ public class Player {
 
     public void addScore(int points) {
         this.score += points;
+    }
+
+    @JsonIgnore
+    public String getToken() {
+        return token;
     }
 }

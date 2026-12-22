@@ -146,7 +146,7 @@ public class GameService {
     }
 
     @Transactional
-    public boolean submitAnswer(String gameCode, String playerName, String answer) {
+    public boolean submitAnswer(String gameCode, String playerToken, String answer) {
         Game game = gameRepository.findForUpdate(gameCode).orElse(null);
 
         if (game == null || !game.getGameState().equals("QUESTION_ACTIVE")) {
@@ -157,16 +157,16 @@ public class GameService {
             return false;
         }
 
-        if (game.hasPlayerAnswered(playerName)) {
+        if (game.hasPlayerAnswered(playerToken)) {
             return false;
         }
 
-        Player player = game.findPlayer(playerName);
+        Player player = game.findPlayerByToken(playerToken);
         if (player == null) {
             return false;
         }
 
-        game.markPlayerAnswered(playerName);
+        game.markPlayerAnswered(playerToken);
 
         Question currentQuestion = getQuestionAt(game, game.getCurrentQuestionIndex());
         boolean isCorrect = currentQuestion.getCorrectAnswer().equals(answer);

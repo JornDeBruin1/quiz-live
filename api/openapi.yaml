@@ -73,7 +73,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PlayerResponse'
+                $ref: '#/components/schemas/JoinPlayerResponse'
         '404':
           description: Spel niet gevonden
         '409':
@@ -334,11 +334,12 @@ components:
 
     AnswerRequest:
       type: object
-      required: [playerName, answer]
+      required: [playerToken, answer]
       properties:
-        playerName:
+        playerToken:
           type: string
-          maxLength: 20
+          maxLength: 36
+          description: UUID-token dat de speler bij het meedoen heeft ontvangen
         answer:
           type: string
           maxLength: 255
@@ -439,3 +440,15 @@ components:
           type: string
         username:
           type: string
+    JoinPlayerResponse:
+      type: object
+      required: [name, score, token]
+      properties:
+        name:
+          type: string
+        score:
+          type: integer
+        token:
+          type: string
+          maxLength: 36
+          description: Privé UUID-token van deze speler

@@ -4,7 +4,7 @@ import PlayerResultView from "../components/PlayerResultView";
 import PlayerAnsweredView from "../components/PlayerAnsweredView";
 import PlayerQuestionView from "../components/PlayerQuestionView";
 
-function PlayerGame({ gameCode, playerName }) {
+function PlayerGame({ gameCode, playerName, playerToken }) {
   const {
     currentQuestion,
     selectedAnswer,
@@ -14,7 +14,7 @@ function PlayerGame({ gameCode, playerName }) {
     answeringClosed,
     finalStandings,
     handleAnswer,
-  } = usePlayerGame(gameCode, playerName);
+  } = usePlayerGame(gameCode, playerToken);
 
   if (gameFinished) {
     return (

@@ -5,6 +5,7 @@ import com.pubquiz.backend.api.model.AnswerRequest;
 import com.pubquiz.backend.api.model.CreateGameRequest;
 import com.pubquiz.backend.api.model.GameResponse;
 import com.pubquiz.backend.api.model.JoinGameRequest;
+import com.pubquiz.backend.api.model.JoinPlayerResponse;
 import com.pubquiz.backend.api.model.PlayerResponse;
 import com.pubquiz.backend.config.CurrentHost;
 import com.pubquiz.backend.mapper.GameMapper;
@@ -45,14 +46,17 @@ public class GameController implements GamesApi {
     }
 
     @Override
-    public ResponseEntity<PlayerResponse> joinGame(String code, JoinGameRequest joinGameRequest) {
+    public ResponseEntity<JoinPlayerResponse> joinGame(
+            String code,
+            JoinGameRequest joinGameRequest
+    ) {
         Player player = gameService.addPlayer(code, joinGameRequest.getName());
 
         if (player == null) {
             return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity.ok(gameMapper.toPlayerResponse(player));
+        return ResponseEntity.ok(gameMapper.toJoinPlayerResponse(player));
     }
 
     // De host roept dit aan om de volgende vraag te starten
@@ -81,7 +85,11 @@ public class GameController implements GamesApi {
     // Een speler stuurt zijn antwoord in
     @Override
     public ResponseEntity<Void> submitAnswer(String code, AnswerRequest answerRequest) {
-        boolean success = gameService.submitAnswer(code, answerRequest.getPlayerName(), answerRequest.getAnswer());
+        boolean success = gameService.submitAnswer(
+            code,
+            answerRequest.getPlayerToken(),
+            answerRequest.getAnswer()
+        );
 
         if (!success) {
             return ResponseEntity.badRequest().build();

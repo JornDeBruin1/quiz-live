@@ -48,9 +48,12 @@ class GameConcurrencyTest {
     @Test
     void submitAnswer_allPlayersAtOnce_losesNoAnswers() throws Exception {
         gameCode = gameService.createGame(null, HOST_ID).getGameCode();
+        List<String> playerTokens = new ArrayList<>();
         for (int i = 0; i < PLAYERS; i++) {
-            gameService.addPlayer(gameCode, "speler" + i);
+            Player player = gameService.addPlayer(gameCode, "speler" + i);
+            playerTokens.add(player.getToken());
         }
+
         gameService.startNextQuestion(gameCode, HOST_ID);
         String correctAnswer = questionBank.getQuestion(0).getCorrectAnswer();
 
@@ -58,15 +61,13 @@ class GameConcurrencyTest {
         CountDownLatch startSignal = new CountDownLatch(1);
         List<Future<Boolean>> results = new ArrayList<>();
         try {
-            for (int i = 0; i < PLAYERS; i++) {
-                String name = "speler" + i;
+            for (String playerToken : playerTokens) {
                 results.add(pool.submit(() -> {
                     startSignal.await();
-                    return gameService.submitAnswer(gameCode, name, correctAnswer);
+                    return gameService.submitAnswer(gameCode, playerToken, correctAnswer);
                 }));
             }
 
-            // Alle threads tegelijk loslaten
             startSignal.countDown();
 
             for (Future<Boolean> result : results) {

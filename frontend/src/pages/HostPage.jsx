@@ -3,7 +3,6 @@ import { useSearchParams } from "react-router-dom";
 import useGameSocket from "../useGameSocket";
 import { createGame, startNextQuestion, showResults } from "../api/gameApi";
 import { describeGameError } from "../api/GameErrors";
-import LogoutButton from "../components/LogoutButton";
 import useHostQuiz from "../hooks/useHostQuiz";
 
 
@@ -13,8 +12,6 @@ function HostPage() {
 
   const [game, setGame] = useState(null);
   const [currentQuestion, setCurrentQuestion] = useState(null);
-  // true zolang een vraag loopt; dan mag de host niet doorklikken
-  const [questionActive, setQuestionActive] = useState(false);
   // true zolang een request onderweg is; voorkomt dubbel klikken
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);

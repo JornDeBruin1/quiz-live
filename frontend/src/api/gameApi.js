@@ -20,13 +20,13 @@ export async function joinGame(gameCode, playerName) {
   } catch (error) {
     if (error instanceof ApiError) {
       if (error.status === 404) {
-        throw new Error("Geen spel gevonden met deze code. Controleer de code en probeer het opnieuw.");
+        throw new Error("Geen spel gevonden met deze code. Controleer de code en probeer het opnieuw.", {cause: error},);
       }
       if (error.status === 409) {
-        throw new Error("Deze naam is al in gebruik in dit spel. Kies een andere naam.");
+        throw new Error("Deze naam is al in gebruik in dit spel. Kies een andere naam.", {cause: error},);
       }
       if (error.status === 410) {
-        throw new Error("Dit spel is al afgelopen.");
+        throw new Error("Dit spel is al afgelopen.", {cause: error},);
       }
       throw new Error("Kon niet meedoen. Probeer het zo opnieuw.");
     }
@@ -38,10 +38,10 @@ export function startNextQuestion(gameCode) {
   return request(`/games/${gameCode}/next-question`, { method: "POST" });
 }
 
-export function submitAnswer(gameCode, playerName, answer) {
+export function submitAnswer(gameCode, playerToken, answer) {
   return request(`/games/${gameCode}/answer`, {
     method: "POST",
-    body: { playerName, answer },
+    body: { playerToken, answer },
   });
 }
 

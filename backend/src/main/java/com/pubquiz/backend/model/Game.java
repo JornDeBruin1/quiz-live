@@ -16,6 +16,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 @Entity
 public class Game {
 
@@ -51,6 +53,7 @@ public class Game {
         this.ownerId = ownerId;
     }
 
+    @JsonIgnore
     public String getOwnerId() {
         return ownerId;
     }
@@ -137,9 +140,22 @@ public class Game {
         return null;
     }
 
+    public Player findPlayerByToken(String token) {
+    if (token == null) {
+        return null;
+    }
+
+    for (Player player : players) {
+        if (token.equals(player.getToken())) {
+            return player;
+        }
+    }
+    return null;
+}
+
     // Hebben alle spelers in dit spel al geantwoord op de huidige vraag?
     public boolean allPlayersAnswered() {
-        return players.stream().allMatch(p -> playersWhoAnswered.contains(p.getName()));
+        return players.stream().allMatch(p -> playersWhoAnswered.contains(p.getToken()));
     }
 
     // Namen zijn uniek binnen een spel, zonder onderscheid tussen hoofd- en kleine letters

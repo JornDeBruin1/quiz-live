@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import useGameSocket from "../useGameSocket";
 import { submitAnswer } from "../api/gameApi";
 
-function usePlayerGame(gameCode, playerName) {
+function usePlayerGame(gameCode, playerToken) {
   const [currentQuestion, setCurrentQuestion] = useState(null);
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [questionResult, setQuestionResult] = useState(null);
@@ -43,7 +43,7 @@ function usePlayerGame(gameCode, playerName) {
     setAnswerFailed(false);
 
     try {
-      await submitAnswer(gameCode, playerName, answer);
+      await submitAnswer(gameCode, playerToken, answer);
     } catch (error) {
       // De server weigert bijvoorbeeld een antwoord na de deadline,
       // of de verbinding is weg. Zo weet de speler dat het niet telde.

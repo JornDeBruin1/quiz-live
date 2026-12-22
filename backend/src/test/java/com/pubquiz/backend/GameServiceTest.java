@@ -4,17 +4,16 @@ import com.pubquiz.backend.exception.ForbiddenException;
 import com.pubquiz.backend.exception.GameFinishedException;
 import com.pubquiz.backend.exception.InvalidGameStateException;
 import com.pubquiz.backend.exception.PlayerNameTakenException;
+import com.pubquiz.backend.exception.QuizNotFoundException;
 import com.pubquiz.backend.model.Game;
 import com.pubquiz.backend.model.GameEvent;
+import com.pubquiz.backend.model.Player;
+import com.pubquiz.backend.model.Question;
+import com.pubquiz.backend.model.Quiz;
 import com.pubquiz.backend.repository.GameRepository;
 import com.pubquiz.backend.service.GameService;
 import com.pubquiz.backend.service.QuestionBank;
 import com.pubquiz.backend.service.QuizService;
-import com.pubquiz.backend.exception.QuizNotFoundException;
-import com.pubquiz.backend.model.Quiz;
-
-import static org.mockito.ArgumentMatchers.any;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,25 +21,22 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
-import com.pubquiz.backend.model.Player;
-import com.pubquiz.backend.model.Question;
-
-import static org.mockito.Mockito.times;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.spy;
 
-// Unit test: geen Spring, geen database. De afhankelijkheden van GameService
-// (repository, WebSocket-zender) zijn nep-objecten (mocks) van Mockito.
 @ExtendWith(MockitoExtension.class)
 class GameServiceTest {
 
@@ -60,25 +56,24 @@ class GameServiceTest {
 
     @BeforeEach
     void setUp() {
-        // QuestionBank heeft zelf geen afhankelijkheden, dus we gebruiken de echte
-        // demovragen. Een spel zonder quizId haalt zijn vragen daar vandaan.
-        gameService = new GameService(gameRepository, messagingTemplate, new QuestionBank(), quizService);
+        gameService = new GameService(
+                gameRepository,
+                messagingTemplate,
+                new QuestionBank(),
+                quizService
+        );
     }
 
     @Test
     void startNextQuestion_fromLobby_startsQuestionAndBroadcasts() {
-        // Arrange: een nieuw spel staat in de lobby
         Game game = new Game(GAME_CODE, HOST_ID);
         when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
 
-        // Act
         boolean result = gameService.startNextQuestion(GAME_CODE, HOST_ID);
 
-        // Assert
         assertThat(result).isTrue();
         assertThat(game.getGameState()).isEqualTo("QUESTION_ACTIVE");
 
-        // De server moet QUESTION_STARTED naar het kanaal van dit spel sturen
         ArgumentCaptor<GameEvent> event = ArgumentCaptor.forClass(GameEvent.class);
         verify(messagingTemplate).convertAndSend(eq("/topic/game/" + GAME_CODE), event.capture());
         assertThat(event.getValue().getType()).isEqualTo("QUESTION_STARTED");
@@ -86,34 +81,28 @@ class GameServiceTest {
 
     @Test
     void startNextQuestion_whileQuestionIsActive_isRejected() {
-        // Arrange: vraag 1 loopt nog
         Game game = new Game(GAME_CODE, HOST_ID);
         game.startNextQuestion(20);
         when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
 
-        // Act + Assert
         assertThatThrownBy(() -> gameService.startNextQuestion(GAME_CODE, HOST_ID))
                 .isInstanceOf(InvalidGameStateException.class);
 
-        // De vraag is niet overgeslagen en er is niets uitgezonden
-        assertThat(game.getCurrentQuestionIndex()).isEqualTo(0);
+        assertThat(game.getCurrentQuestionIndex()).isZero();
         assertThat(game.getGameState()).isEqualTo("QUESTION_ACTIVE");
         verifyNoInteractions(messagingTemplate);
     }
 
     @Test
     void startNextQuestion_afterResultsShown_startsNextQuestion() {
-        // Arrange: vraag 1 is afgelopen en de host heeft de resultaten getoond
         Game game = new Game(GAME_CODE, HOST_ID);
         game.startNextQuestion(20);
         game.endQuestion();
         game.showResults();
         when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
 
-        // Act
         boolean result = gameService.startNextQuestion(GAME_CODE, HOST_ID);
 
-        // Assert: nu is vraag 2 actief
         assertThat(result).isTrue();
         assertThat(game.getCurrentQuestionIndex()).isEqualTo(1);
         assertThat(game.getGameState()).isEqualTo("QUESTION_ACTIVE");
@@ -141,16 +130,13 @@ class GameServiceTest {
         verifyNoInteractions(messagingTemplate);
     }
 
-     @Test
+    @Test
     void createGame_withUnknownQuizId_throwsQuizNotFound() {
-        // Arrange: getOwnedQuiz geeft null als de quiz niet bestaat
         when(quizService.getOwnedQuiz("123123", HOST_ID)).thenReturn(null);
 
-        // Act + Assert
         assertThatThrownBy(() -> gameService.createGame("123123", HOST_ID))
                 .isInstanceOf(QuizNotFoundException.class);
 
-        // Er is geen half spel aangemaakt
         verifyNoInteractions(gameRepository);
     }
 
@@ -176,18 +162,20 @@ class GameServiceTest {
         assertThat(game.getQuizId()).isEqualTo("quiz-1");
     }
 
-        @Test
+    @Test
     void submitAnswer_lastPlayerAnswers_endsQuestionEarly() {
         Game game = new Game(GAME_CODE, HOST_ID);
-        game.addPlayer(new Player("anna"));
-        game.addPlayer(new Player("bram"));
+        Player anna = new Player("anna");
+        Player bram = new Player("bram");
+        game.addPlayer(anna);
+        game.addPlayer(bram);
         game.startNextQuestion(20);
         when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
 
-        assertThat(gameService.submitAnswer(GAME_CODE, "anna", "x")).isTrue();
+        assertThat(gameService.submitAnswer(GAME_CODE, anna.getToken(), "x")).isTrue();
         assertThat(game.getGameState()).isEqualTo("QUESTION_ACTIVE");
 
-        assertThat(gameService.submitAnswer(GAME_CODE, "bram", "x")).isTrue();
+        assertThat(gameService.submitAnswer(GAME_CODE, bram.getToken(), "x")).isTrue();
         assertThat(game.getGameState()).isEqualTo("QUESTION_ENDED");
 
         ArgumentCaptor<GameEvent> events = ArgumentCaptor.forClass(GameEvent.class);
@@ -200,12 +188,13 @@ class GameServiceTest {
     @Test
     void submitAnswer_whileOtherPlayerStillToAnswer_keepsQuestionActive() {
         Game game = new Game(GAME_CODE, HOST_ID);
-        game.addPlayer(new Player("anna"));
+        Player anna = new Player("anna");
+        game.addPlayer(anna);
         game.addPlayer(new Player("bram"));
         game.startNextQuestion(20);
         when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
 
-        gameService.submitAnswer(GAME_CODE, "anna", "x");
+        gameService.submitAnswer(GAME_CODE, anna.getToken(), "x");
 
         assertThat(game.getGameState()).isEqualTo("QUESTION_ACTIVE");
         ArgumentCaptor<GameEvent> event = ArgumentCaptor.forClass(GameEvent.class);
@@ -215,7 +204,6 @@ class GameServiceTest {
 
     @Test
     void startNextQuestion_whenQuestionEnded_isRejected() {
-        // Arrange: antwoorden zijn gesloten, maar de host heeft de resultaten nog niet getoond
         Game game = new Game(GAME_CODE, HOST_ID);
         game.startNextQuestion(20);
         game.endQuestion();
@@ -224,7 +212,7 @@ class GameServiceTest {
         assertThatThrownBy(() -> gameService.startNextQuestion(GAME_CODE, HOST_ID))
                 .isInstanceOf(InvalidGameStateException.class);
 
-        assertThat(game.getCurrentQuestionIndex()).isEqualTo(0);
+        assertThat(game.getCurrentQuestionIndex()).isZero();
         assertThat(game.getGameState()).isEqualTo("QUESTION_ENDED");
         verifyNoInteractions(messagingTemplate);
     }
@@ -291,6 +279,7 @@ class GameServiceTest {
         Player player = gameService.addPlayer(GAME_CODE, "Anna");
 
         assertThat(player.getName()).isEqualTo("Anna");
+        assertThat(UUID.fromString(player.getToken())).isNotNull();
         assertThat(game.getPlayers()).hasSize(1);
 
         ArgumentCaptor<GameEvent> event = ArgumentCaptor.forClass(GameEvent.class);
@@ -358,8 +347,8 @@ class GameServiceTest {
         game.startNextQuestion(20);
         when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
 
-        gameService.submitAnswer(GAME_CODE, "anna", "a");
-        gameService.submitAnswer(GAME_CODE, "bram", "b");
+        gameService.submitAnswer(GAME_CODE, anna.getToken(), "a");
+        gameService.submitAnswer(GAME_CODE, bram.getToken(), "b");
 
         assertThat(anna.getScore()).isGreaterThan(0);
         assertThat(anna.getTotalAnswerTimeMs()).isBetween(0L, 20_000L);
@@ -367,8 +356,6 @@ class GameServiceTest {
         assertThat(bram.getTotalAnswerTimeMs()).isZero();
     }
 
-        // Spel met een eigen quiz (goed antwoord "a") en twee spelers, vraag is actief.
-    // Twee spelers, zodat de vraag niet al sluit na het eerste antwoord.
     private Game activeGame() {
         Game game = new Game(GAME_CODE, HOST_ID);
         game.setQuizId("quiz-1");
@@ -384,7 +371,6 @@ class GameServiceTest {
         when(quizService.getQuiz("quiz-1")).thenReturn(quiz);
     }
 
-    // Doet alsof de vraag al elapsedMs geleden begon, zonder echt te wachten
     private int scoreAfter(long elapsedMs) {
         stubQuiz();
         Game game = spy(activeGame());
@@ -393,7 +379,11 @@ class GameServiceTest {
         doReturn(start + 20_000).when(game).getQuestionDeadline();
         when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
 
-        gameService.submitAnswer(GAME_CODE, "anna", "a");
+        gameService.submitAnswer(
+                GAME_CODE,
+                game.findPlayer("anna").getToken(),
+                "a"
+        );
 
         return game.findPlayer("anna").getScore();
     }
@@ -419,7 +409,12 @@ class GameServiceTest {
         doReturn(true).when(game).isDeadlinePassed();
         when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
 
-        assertThat(gameService.submitAnswer(GAME_CODE, "anna", "a")).isFalse();
+        assertThat(gameService.submitAnswer(
+                GAME_CODE,
+                game.findPlayer("anna").getToken(),
+                "a"
+        )).isFalse();
+
         assertThat(game.findPlayer("anna").getScore()).isZero();
         verifyNoInteractions(messagingTemplate);
     }
@@ -428,21 +423,31 @@ class GameServiceTest {
     void submitAnswer_secondTime_isRejectedAndScoreUnchanged() {
         stubQuiz();
         Game game = activeGame();
+        String annaToken = game.findPlayer("anna").getToken();
         when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
 
-        gameService.submitAnswer(GAME_CODE, "anna", "a");
+        gameService.submitAnswer(GAME_CODE, annaToken, "a");
         int firstScore = game.findPlayer("anna").getScore();
 
-        assertThat(gameService.submitAnswer(GAME_CODE, "anna", "a")).isFalse();
+        assertThat(gameService.submitAnswer(GAME_CODE, annaToken, "a")).isFalse();
         assertThat(game.findPlayer("anna").getScore()).isEqualTo(firstScore);
     }
 
     @Test
-    void submitAnswer_unknownPlayer_isRejected() {
+    void submitAnswer_playerNameIsRejectedAsIdentity() {
         Game game = activeGame();
         when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
 
-        assertThat(gameService.submitAnswer(GAME_CODE, "carla", "a")).isFalse();
+        assertThat(gameService.submitAnswer(GAME_CODE, "anna", "a")).isFalse();
+        verifyNoInteractions(messagingTemplate);
+    }
+
+    @Test
+    void submitAnswer_unknownToken_isRejected() {
+        Game game = activeGame();
+        when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
+
+        assertThat(gameService.submitAnswer(GAME_CODE, "not-a-player-token", "a")).isFalse();
         verifyNoInteractions(messagingTemplate);
     }
 
@@ -476,7 +481,7 @@ class GameServiceTest {
         verify(messagingTemplate, times(1))
                 .convertAndSend(eq("/topic/game/" + GAME_CODE), any(GameEvent.class));
     }
-    
+
     @Test
     void addPlayer_toFinishedGame_isRejected() {
         Game game = new Game(GAME_CODE, HOST_ID);
