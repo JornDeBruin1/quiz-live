@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useCallback } from "react";
 import useGameSocket from "../useGameSocket";
 import { submitAnswer } from "../api/gameApi";
 
@@ -10,31 +10,29 @@ function usePlayerGame(gameCode, playerToken) {
   const [answerFailed, setAnswerFailed] = useState(false);
   const [answeringClosed, setAnsweringClosed] = useState(false);
   const [finalStandings, setFinalStandings] = useState(null);
-  const event = useGameSocket(gameCode);
+  const handleGameEvent = useCallback((event) => {
+  if (event.type === "QUESTION_STARTED") {
+    setCurrentQuestion(event.payload);
+    setSelectedAnswer(null);
+    setQuestionResult(null);
+    setAnsweringClosed(false);
+  }
 
-  useEffect(() => {
-    if (!event) return;
+  if (event.type === "ANSWERING_CLOSED") {
+    setAnsweringClosed(true);
+  }
 
-    if (event.type === "QUESTION_STARTED") {
-      setCurrentQuestion(event.payload);
-      setSelectedAnswer(null);
-      setQuestionResult(null);
-      setAnsweringClosed(false);
-    }
+  if (event.type === "QUESTION_ENDED") {
+    setQuestionResult(event.payload);
+  }
 
-    if (event.type === "ANSWERING_CLOSED") {
-      setAnsweringClosed(true);
-    }
+  if (event.type === "GAME_FINISHED") {
+    setFinalStandings(event.payload);
+    setGameFinished(true);
+  }
+}, []);
 
-    if (event.type === "QUESTION_ENDED") {
-      setQuestionResult(event.payload);
-    }
-
-    if (event.type === "GAME_FINISHED") {
-      setFinalStandings(event.payload);
-      setGameFinished(true);
-    }
-  }, [event]);
+useGameSocket(gameCode, handleGameEvent);
 
   async function handleAnswer(answer) {
     if (selectedAnswer || questionResult || answeringClosed) return;

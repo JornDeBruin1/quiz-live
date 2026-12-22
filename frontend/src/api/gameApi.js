@@ -28,7 +28,7 @@ export async function joinGame(gameCode, playerName) {
       if (error.status === 410) {
         throw new Error("Dit spel is al afgelopen.", {cause: error},);
       }
-      throw new Error("Kon niet meedoen. Probeer het zo opnieuw.");
+      throw new Error("Kon niet meedoen. Probeer het zo opnieuw.", { cause: error });
     }
     throw error;
   }

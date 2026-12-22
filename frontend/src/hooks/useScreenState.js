@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useCallback, useState } from "react";
 import useGameSocket from "../useGameSocket";
 import useGame from "./useGame";
 
@@ -8,11 +8,7 @@ function useScreenState(gameCode) {
   const [questionResult, setQuestionResult] = useState(null);
   const [finalStandings, setFinalStandings] = useState(null);
   const [answeringClosed, setAnsweringClosed] = useState(false);
-  const event = useGameSocket(gameCode);
-
-  useEffect(() => {
-    if (!event) return;
-
+  const handleGameEvent = useCallback((event) => {
     if (event.type === "PLAYER_JOINED" || event.type === "ANSWER_SUBMITTED") {
       setGame(event.payload);
     }
@@ -36,7 +32,9 @@ function useScreenState(gameCode) {
     if (event.type === "ANSWERING_CLOSED") {
       setAnsweringClosed(true);
     }
-  }, [event, setGame]);
+  }, [setGame]);
+
+  useGameSocket(gameCode, handleGameEvent);
 
   return { game, error, currentQuestion, questionResult, finalStandings, answeringClosed };
 }

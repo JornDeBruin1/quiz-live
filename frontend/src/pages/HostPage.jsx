@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useCallback, useState,  } from "react";
 import { useSearchParams } from "react-router-dom";
 import useGameSocket from "../useGameSocket";
 import { createGame, startNextQuestion, showResults } from "../api/gameApi";
@@ -15,14 +15,10 @@ function HostPage() {
   // true zolang een request onderweg is; voorkomt dubbel klikken
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const event = useGameSocket(game?.gameCode);
   const { quiz, error: quizError, loading: quizLoading } = useHostQuiz(quizId);
   // "idle" | "active" | "closed" | "results"
   const [phase, setPhase] = useState("idle");
-
-  useEffect(() => {
-    if (!event) return;
-
+  const handleGameEvent = useCallback((event) => {
     if (event.type === "PLAYER_JOINED" || event.type === "ANSWER_SUBMITTED") {
       setGame(event.payload);
     }
@@ -44,7 +40,9 @@ function HostPage() {
       setCurrentQuestion(null);
       setPhase("finished");
     }
-  }, [event]);
+  }, []);
+
+  useGameSocket(game?.gameCode, handleGameEvent);
 
   // Voert een actie uit met bezig-status en foutafhandeling, zodat elke knop
   // dit niet apart hoeft te doen. Een 401 wordt al afgehandeld in client.js
