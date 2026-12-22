@@ -110,6 +110,10 @@ public class Game {
     public void showResults() {
         gameState = "RESULTS_SHOWN";
     }
+    
+    public void finish() {
+        gameState = "GAME_FINISHED";
+    }
 
     // Is de deadline al verstreken?
     public boolean isDeadlinePassed() {

@@ -458,4 +458,21 @@ class GameServiceTest {
         verify(messagingTemplate).convertAndSend(eq("/topic/game/" + GAME_CODE), event.capture());
         assertThat(event.getValue().getType()).isEqualTo("ANSWERING_CLOSED");
     }
+
+    @Test
+    void startNextQuestion_afterLastQuestion_finishesGameOnlyOnce() {
+        stubQuiz();
+        Game game = activeGame();
+        game.endQuestion();
+        game.showResults();
+        when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
+
+        gameService.startNextQuestion(GAME_CODE, HOST_ID);
+
+        assertThat(game.getGameState()).isEqualTo("GAME_FINISHED");
+        assertThatThrownBy(() -> gameService.startNextQuestion(GAME_CODE, HOST_ID))
+                .isInstanceOf(InvalidGameStateException.class);
+        verify(messagingTemplate, times(1))
+                .convertAndSend(eq("/topic/game/" + GAME_CODE), any(GameEvent.class));
+    }
 }

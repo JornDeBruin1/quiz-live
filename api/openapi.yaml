@@ -275,7 +275,7 @@ components:
   schemas:
     GameState:
       type: string
-      enum: [LOBBY, QUESTION_ACTIVE, QUESTION_ENDED, RESULTS_SHOWN]
+      enum: [LOBBY, QUESTION_ACTIVE, QUESTION_ENDED, RESULTS_SHOWN, GAME_FINISHED]
 
     PlayerResponse:
       type: object

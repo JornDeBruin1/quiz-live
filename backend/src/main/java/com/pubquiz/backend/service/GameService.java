@@ -97,6 +97,7 @@ public class GameService {
         Question question = getQuestionAt(game, nextIndex);
 
         if (question == null) {
+            game.finish();
             broadcast(gameCode, "GAME_FINISHED", game.getPlayers());
             return true;
         }
