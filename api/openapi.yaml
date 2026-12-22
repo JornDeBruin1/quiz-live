@@ -329,6 +329,8 @@ components:
       properties:
         name:
           type: string
+          pattern: '.*\S.*'
+          maxLength: 20
 
     AnswerRequest:
       type: object
@@ -336,8 +338,10 @@ components:
       properties:
         playerName:
           type: string
+          maxLength: 20
         answer:
           type: string
+          maxLength: 255
 
     QuestionResponse:
       type: object
