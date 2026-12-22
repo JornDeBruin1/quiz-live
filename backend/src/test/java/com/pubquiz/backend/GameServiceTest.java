@@ -35,6 +35,8 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.spy;
 
 // Unit test: geen Spring, geen database. De afhankelijkheden van GameService
 // (repository, WebSocket-zender) zijn nep-objecten (mocks) van Mockito.
@@ -362,5 +364,98 @@ class GameServiceTest {
         assertThat(anna.getTotalAnswerTimeMs()).isBetween(0L, 20_000L);
         assertThat(bram.getScore()).isZero();
         assertThat(bram.getTotalAnswerTimeMs()).isZero();
+    }
+
+        // Spel met een eigen quiz (goed antwoord "a") en twee spelers, vraag is actief.
+    // Twee spelers, zodat de vraag niet al sluit na het eerste antwoord.
+    private Game activeGame() {
+        Game game = new Game(GAME_CODE, HOST_ID);
+        game.setQuizId("quiz-1");
+        game.addPlayer(new Player("anna"));
+        game.addPlayer(new Player("bram"));
+        game.startNextQuestion(20);
+        return game;
+    }
+
+    private void stubQuiz() {
+        Quiz quiz = new Quiz("quiz-1", "Testquiz", HOST_ID);
+        quiz.addQuestion(new Question("q1", "Vraag?", List.of("a", "b"), "a"));
+        when(quizService.getQuiz("quiz-1")).thenReturn(quiz);
+    }
+
+    // Doet alsof de vraag al elapsedMs geleden begon, zonder echt te wachten
+    private int scoreAfter(long elapsedMs) {
+        stubQuiz();
+        Game game = spy(activeGame());
+        long start = System.currentTimeMillis() - elapsedMs;
+        doReturn(start).when(game).getQuestionStartTime();
+        doReturn(start + 20_000).when(game).getQuestionDeadline();
+        when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
+
+        gameService.submitAnswer(GAME_CODE, "anna", "a");
+
+        return game.findPlayer("anna").getScore();
+    }
+
+    @Test
+    void submitAnswer_immediately_scoresAlmostMaximum() {
+        assertThat(scoreAfter(0)).isBetween(980, 1000);
+    }
+
+    @Test
+    void submitAnswer_halfway_scoresAboutHalf() {
+        assertThat(scoreAfter(10_000)).isBetween(480, 500);
+    }
+
+    @Test
+    void submitAnswer_justBeforeDeadline_scoresMinimum() {
+        assertThat(scoreAfter(19_900)).isEqualTo(100);
+    }
+
+    @Test
+    void submitAnswer_afterDeadline_isRejected() {
+        Game game = spy(activeGame());
+        doReturn(true).when(game).isDeadlinePassed();
+        when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
+
+        assertThat(gameService.submitAnswer(GAME_CODE, "anna", "a")).isFalse();
+        assertThat(game.findPlayer("anna").getScore()).isZero();
+        verifyNoInteractions(messagingTemplate);
+    }
+
+    @Test
+    void submitAnswer_secondTime_isRejectedAndScoreUnchanged() {
+        stubQuiz();
+        Game game = activeGame();
+        when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
+
+        gameService.submitAnswer(GAME_CODE, "anna", "a");
+        int firstScore = game.findPlayer("anna").getScore();
+
+        assertThat(gameService.submitAnswer(GAME_CODE, "anna", "a")).isFalse();
+        assertThat(game.findPlayer("anna").getScore()).isEqualTo(firstScore);
+    }
+
+    @Test
+    void submitAnswer_unknownPlayer_isRejected() {
+        Game game = activeGame();
+        when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
+
+        assertThat(gameService.submitAnswer(GAME_CODE, "carla", "a")).isFalse();
+        verifyNoInteractions(messagingTemplate);
+    }
+
+    @Test
+    void checkDeadlines_whenTimeIsUp_closesAnswering() {
+        Game game = spy(activeGame());
+        doReturn(true).when(game).isDeadlinePassed();
+        when(gameRepository.findByGameState("QUESTION_ACTIVE")).thenReturn(List.of(game));
+
+        gameService.checkDeadlines();
+
+        assertThat(game.getGameState()).isEqualTo("QUESTION_ENDED");
+        ArgumentCaptor<GameEvent> event = ArgumentCaptor.forClass(GameEvent.class);
+        verify(messagingTemplate).convertAndSend(eq("/topic/game/" + GAME_CODE), event.capture());
+        assertThat(event.getValue().getType()).isEqualTo("ANSWERING_CLOSED");
     }
 }
