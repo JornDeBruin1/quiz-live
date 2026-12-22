@@ -25,7 +25,10 @@ The project is built as a learning project to explore modern frontend and backen
 * Real-time updates over WebSockets (STOMP)
 * Server-side countdown timer (20 seconds per question)
 * Answer locking when the timer ends, and one answer per player
-* The question ends early as soon as every player has answered
+* Answering closes early as soon as every player has answered, and all screens show this
+* The host shows the results and starts the next question as two separate actions
+* Player names are unique within a game (case-insensitive)
+* Final top 3 on the large screen and phones (plus your own rank on your phone), with answer time as tiebreaker
 * Server-side answer validation
 * Speed-based scoring: up to 1000 points, at least 100 for a correct answer, 0 for a wrong one
 * Result screen with the correct answer and a live leaderboard after every question
@@ -36,8 +39,7 @@ The project is built as a learning project to explore modern frontend and backen
 ### Planned
 
 * QR code for joining games
-* Intermediate standings (top 5 plus the player's own rank) and a final top 3
-* A short pause or separate step so players can see their result before the host moves on
+* Intermediate standings (top 5 plus the player's own rank)
 * Animations, including leaderboard animations
 * Extra question types and game modes (see Phase 13)
 * Handling of disconnects and other edge cases (see Phase 15)
@@ -88,7 +90,7 @@ The backend is the authoritative source for the game state. Clients do not decid
 * **REST for the starting state, WebSockets for live updates.** The large screen fetches the current game once and then follows events.
 * **JWT in an `Authorization` header** instead of cookie sessions, because the frontend and backend will run on different domains.
 * **Pessimistic row locking** (`findForUpdate`) on game changes, so simultaneous answers cannot overwrite each other.
-* **Guarded state transitions.** The next question can only be started from `LOBBY` or `QUESTION_ENDED`. Anything else is rejected with `409 Conflict`.
+* **Guarded state transitions.** The next question can only be started from `LOBBY` or `RESULTS_SHOWN`. Anything else is rejected with `409 Conflict`.
 * **Frontend split by responsibility.** Pages show things, hooks hold state and logic, an `api/` layer holds the requests, and views are small components.
 
 ## Technology Stack
@@ -116,7 +118,7 @@ The backend is the authoritative source for the game state. Clients do not decid
 
 ### Testing
 
-* JUnit 5, Mockito and AssertJ (unit tests for the game service)
+* JUnit 5, Mockito and AssertJ (unit tests for the game and quiz services)
 
 ### Development
 
@@ -225,11 +227,11 @@ The backend checks that:
 * the deadline has not passed
 * the player has not answered yet
 
-A correct answer scores more points the faster it arrives. When the deadline passes, or when every player has answered, the server ends the question.
+A correct answer scores more points the faster it arrives. When the deadline passes, or when every player has answered, the server closes answering.
 
 ### 6. Results
 
-The large screen shows the correct answer and the leaderboard. Each phone shows whether the player was right and their total score. The host can then start the next question. After the last question, everyone is told that the quiz is finished.
+Once answering is closed, the large screen and the phones show this. The host then chooses to show the results. The large screen shows the correct answer and the leaderboard, and each phone shows whether the player was right ("No answer" if they did not answer) and their total score. Only then can the host start the next question. After the last question, the final top 3 is shown.
 
 ## Game State
 
@@ -237,17 +239,20 @@ The large screen shows the correct answer and the leaderboard. Each phone shows 
 LOBBY
   │  host starts a question
   ▼
-QUESTION_ACTIVE ◄──────────────┐
-  │  timer ends, or all players │  host starts the next question
+QUESTION_ACTIVE ◄───────────────┐
+  │  timer ends, or all players │
   │  have answered              │
   ▼                             │
-QUESTION_ENDED ─────────────────┘
+QUESTION_ENDED (answering closed)
+  │  host shows the results     │
+  ▼                             │
+RESULTS_SHOWN ──────────────────┘  host starts the next question
   │  host asks for a question and none are left
   ▼
 GAME_FINISHED (broadcast to all clients)
 ```
 
-The backend controls these states so that all connected clients stay in sync. Starting a question is only allowed from `LOBBY` or `QUESTION_ENDED`.
+The backend controls these states so that all connected clients stay in sync. Starting a question is only allowed from `LOBBY` or `RESULTS_SHOWN`.
 
 ## Real-Time Communication
 
@@ -270,7 +275,8 @@ Events in use:
 PLAYER_JOINED
 QUESTION_STARTED
 ANSWER_SUBMITTED
-QUESTION_ENDED        (includes the correct answer and the leaderboard)
+ANSWERING_CLOSED      (no more answers, results not shown yet)
+QUESTION_ENDED        (sent when the host shows the results: correct answer and leaderboard)
 GAME_FINISHED
 ```
 
@@ -303,16 +309,13 @@ The project is developed in phases. ✅ means done.
   Still open from this phase: animations and leaderboard animations.
 * ⬜ **Phase 13, Additional features.** Possible additions: image and music questions, true/false questions, teams, QR-code joining, random questions and answer order, categories, difficulty levels, bonus questions, avatars, power-ups.
 * ⬜ **Phase 14, Testing.** Backend logic, REST endpoints, WebSocket communication, state transitions, scoring and many simultaneous players, including a real concurrency test.
-* ⬜ **Phase 15, Security and error handling.** Duplicate player names, disconnecting players and hosts, late and repeated answers, invalid requests and WebSocket disconnects.
+* ⬜ **Phase 15, Security and error handling.** Keeping state after a page refresh, disconnecting players and hosts, late and repeated answers, invalid requests and WebSocket disconnects.
 * ⬜ **Phase 16, Deployment.** Frontend, backend and database hosting, environment variables, HTTPS, production WebSockets and a strict CORS configuration.
 
 ## Known Issues and Next Steps
 
-* The host can start the next question right after the results appear, before players have had time to read them.
-* A player who does not answer in time is shown "Wrong" instead of "No answer".
-* Joining with a wrong game code shows a technical error message instead of a friendly one.
-* A quiz can be saved without a title or with empty questions.
-* The leaderboard on the large screen shows every player, with no top 5 or top 3 view.
+* A player who refreshes the page during a game loses their state (Phase 15).
+* There are no intermediate top 5 standings yet. The leaderboard after each question shows every player.
 * If a login token expires while a page is open, the user is sent to the login page but not back to the page they were on afterwards.
 
 ## Learning Goals
