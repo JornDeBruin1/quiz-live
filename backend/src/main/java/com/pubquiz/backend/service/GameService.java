@@ -52,8 +52,21 @@ public class GameService {
         return gameRepository.save(game);
     }
 
-    public Game getGame(String gameCode) {
-        return gameRepository.findById(gameCode).orElse(null);
+    @Transactional(readOnly = true)
+    public GameSnapshot getGameSnapshot(String gameCode) {
+        Game game = gameRepository.findById(gameCode).orElse(null);
+        if (game == null) {
+            return null;
+        }
+
+        Question currentQuestion = game.getCurrentQuestionIndex() < 0
+                ? null
+                : getQuestionAt(game, game.getCurrentQuestionIndex());
+
+        return new GameSnapshot(game, currentQuestion);
+    }
+
+    public record GameSnapshot(Game game, Question currentQuestion) {
     }
 
     // Vanaf hier: eerst vergrendelen (findForUpdate), dan wijzigen. De wijzigingen worden
@@ -166,10 +179,18 @@ public class GameService {
             return false;
         }
 
+        Question currentQuestion = getQuestionAt(game, game.getCurrentQuestionIndex());
+        if (currentQuestion == null
+                || answer == null
+                || answer.isBlank()
+                || answer.length() > 255
+                || !currentQuestion.getAnswers().contains(answer)) {
+            return false;
+        }
+
         game.markPlayerAnswered(playerToken);
         player.recordAnswer(answer);
 
-        Question currentQuestion = getQuestionAt(game, game.getCurrentQuestionIndex());
         boolean isCorrect = currentQuestion.getCorrectAnswer().equals(answer);
 
         if (isCorrect) {

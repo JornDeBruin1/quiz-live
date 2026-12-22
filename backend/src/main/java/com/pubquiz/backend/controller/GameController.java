@@ -36,13 +36,13 @@ public class GameController implements GamesApi {
 
     @Override
     public ResponseEntity<GameResponse> getGame(String code) {
-        Game game = gameService.getGame(code);
+        var snapshot = gameService.getGameSnapshot(code);
 
-        if (game == null) {
+        if (snapshot == null) {
             return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity.ok(gameMapper.toGameResponse(game));
+        return ResponseEntity.ok(gameMapper.toGameResponse(snapshot));
     }
 
     @Override

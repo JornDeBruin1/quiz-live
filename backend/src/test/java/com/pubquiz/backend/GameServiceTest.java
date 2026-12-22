@@ -171,11 +171,12 @@ class GameServiceTest {
         game.addPlayer(bram);
         game.startNextQuestion(20);
         when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
+        String answer = demoAnswer();
 
-        assertThat(gameService.submitAnswer(GAME_CODE, anna.getToken(), "x")).isTrue();
+        assertThat(gameService.submitAnswer(GAME_CODE, anna.getToken(), answer)).isTrue();
         assertThat(game.getGameState()).isEqualTo("QUESTION_ACTIVE");
 
-        assertThat(gameService.submitAnswer(GAME_CODE, bram.getToken(), "x")).isTrue();
+        assertThat(gameService.submitAnswer(GAME_CODE, bram.getToken(), answer)).isTrue();
         assertThat(game.getGameState()).isEqualTo("QUESTION_ENDED");
 
         ArgumentCaptor<GameEvent> events = ArgumentCaptor.forClass(GameEvent.class);
@@ -193,8 +194,9 @@ class GameServiceTest {
         game.addPlayer(new Player("bram"));
         game.startNextQuestion(20);
         when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
+        String answer = demoAnswer();
 
-        gameService.submitAnswer(GAME_CODE, anna.getToken(), "x");
+        gameService.submitAnswer(GAME_CODE, anna.getToken(), answer);
 
         assertThat(game.getGameState()).isEqualTo("QUESTION_ACTIVE");
         ArgumentCaptor<GameEvent> event = ArgumentCaptor.forClass(GameEvent.class);
@@ -371,6 +373,10 @@ class GameServiceTest {
         when(quizService.getQuiz("quiz-1")).thenReturn(quiz);
     }
 
+    private String demoAnswer() {
+        return new QuestionBank().getQuestion(0).getAnswers().get(0);
+    }
+
     private int scoreAfter(long elapsedMs) {
         stubQuiz();
         Game game = spy(activeGame());
@@ -492,6 +498,21 @@ class GameServiceTest {
                 .isInstanceOf(GameFinishedException.class);
 
         assertThat(game.getPlayers()).isEmpty();
+        verifyNoInteractions(messagingTemplate);
+    }
+
+    @Test
+    void submitAnswer_unknownChoice_isRejectedWithoutConsumingTurn() {
+        stubQuiz();
+        Game game = activeGame();
+        String playerToken = game.findPlayer("anna").getToken();
+        when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
+
+        assertThat(gameService.submitAnswer(GAME_CODE, playerToken, "not-an-option"))
+                .isFalse();
+
+        assertThat(game.hasPlayerAnswered(playerToken)).isFalse();
+        assertThat(game.findPlayer("anna").getScore()).isZero();
         verifyNoInteractions(messagingTemplate);
     }
 }

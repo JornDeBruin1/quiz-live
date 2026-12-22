@@ -96,7 +96,7 @@ const restoreSession = useCallback(async () => {
   }
 }, [gameCode, playerToken, onInvalidSession, applySnapshot, applyEvent]);
 
-useGameSocket(gameCode, handleGameEvent, restoreSession);
+const socketConnected = useGameSocket(gameCode, handleGameEvent, restoreSession);
 
   async function handleAnswer(answer) {
   if (!readyRef.current || hasAnswered || questionResult || answeringClosed) return;
@@ -127,6 +127,7 @@ useGameSocket(gameCode, handleGameEvent, restoreSession);
     restoreError,
     retryRecovery: restoreSession,
     handleAnswer,
+    socketConnected,
   };
 }
 

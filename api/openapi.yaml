@@ -337,6 +337,14 @@ components:
           type: string
           nullable: true
           description: Gekoppelde quiz; leeg betekent de demo-vragen
+        currentQuestion:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/PlayerQuestionSnapshot'
+        questionResult:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/PlayerQuestionResult'
 
     CreateGameRequest:
       type: object
@@ -364,6 +372,7 @@ components:
           description: UUID-token dat de speler bij het meedoen heeft ontvangen
         answer:
           type: string
+          pattern: '.*\S.*'
           maxLength: 255
 
     QuestionResponse:

@@ -5,11 +5,14 @@ import com.pubquiz.backend.api.model.GameState;
 import com.pubquiz.backend.api.model.PlayerResponse;
 import com.pubquiz.backend.model.Game;
 import com.pubquiz.backend.model.Player;
+import com.pubquiz.backend.model.Question;
+
 import org.springframework.stereotype.Component;
 import com.pubquiz.backend.api.model.JoinPlayerResponse;
 import com.pubquiz.backend.api.model.PlayerQuestionResult;
 import com.pubquiz.backend.api.model.PlayerQuestionSnapshot;
 import com.pubquiz.backend.api.model.PlayerSessionResponse;
+import com.pubquiz.backend.service.GameService.GameSnapshot;
 import com.pubquiz.backend.service.GameService.PlayerSessionSnapshot;
 import java.util.List;
 
@@ -25,6 +28,33 @@ public class GameMapper {
                 .questionDeadline(game.getQuestionDeadline())
                 .questionStartTime(game.getQuestionStartTime())
                 .quizId(game.getQuizId());
+    }
+
+    public GameResponse toGameResponse(GameSnapshot snapshot) {
+        Game game = snapshot.game();
+        GameResponse response = toGameResponse(game);
+        Question question = snapshot.currentQuestion();
+
+        if (question == null
+                || !List.of("QUESTION_ACTIVE", "QUESTION_ENDED", "RESULTS_SHOWN")
+                        .contains(game.getGameState())) {
+            return response;
+        }
+
+        response.currentQuestion(new PlayerQuestionSnapshot()
+                .text(question.getText())
+                .answers(question.getAnswers())
+                .deadline(game.getQuestionDeadline()));
+
+        if ("RESULTS_SHOWN".equals(game.getGameState())) {
+            response.questionResult(new PlayerQuestionResult()
+                    .correctAnswer(question.getCorrectAnswer())
+                    .leaderboard(game.getPlayers().stream()
+                            .map(this::toPlayerResponse)
+                            .toList()));
+        }
+
+        return response;
     }
 
     public PlayerResponse toPlayerResponse(Player player) {

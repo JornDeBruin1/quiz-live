@@ -76,6 +76,10 @@ class GameWebSocketTest {
                     .isNotNull()
                     .contains("\"type\":\"PLAYER_JOINED\"")
                     .contains("\"name\":\"Sanne\"");
+
+            assertThat(message)
+            .doesNotContain("\"token\"")
+            .doesNotContain("\"ownerId\"");
         } finally {
             session.disconnect();
             client.stop();

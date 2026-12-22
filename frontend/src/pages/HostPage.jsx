@@ -1,7 +1,7 @@
 import { useCallback, useState,  } from "react";
 import { useSearchParams } from "react-router-dom";
 import useGameSocket from "../useGameSocket";
-import { createGame, startNextQuestion, showResults } from "../api/gameApi";
+import { createGame, getGame, startNextQuestion, showResults } from "../api/gameApi";
 import { describeGameError } from "../api/GameErrors";
 import useHostQuiz from "../hooks/useHostQuiz";
 
@@ -42,7 +42,31 @@ function HostPage() {
     }
   }, []);
 
-  useGameSocket(game?.gameCode, handleGameEvent);
+  const restoreHostState = useCallback(async () => {
+    if (!game?.gameCode) return;
+
+    try {
+      const snapshot = await getGame(game.gameCode);
+      setGame(snapshot);
+      setCurrentQuestion(snapshot.currentQuestion ?? null);
+      setPhase({
+        LOBBY: "idle",
+        QUESTION_ACTIVE: "active",
+        QUESTION_ENDED: "closed",
+        RESULTS_SHOWN: "results",
+        GAME_FINISHED: "finished",
+      }[snapshot.gameState] ?? "idle");
+      setError(null);
+    } catch (err) {
+      setError(describeGameError(err));
+    }
+  }, [game?.gameCode]);
+
+  const socketConnected = useGameSocket(
+    game?.gameCode,
+    handleGameEvent,
+    restoreHostState,
+  );
 
   // Voert een actie uit met bezig-status en foutafhandeling, zodat elke knop
   // dit niet apart hoeft te doen. Een 401 wordt al afgehandeld in client.js
@@ -97,6 +121,9 @@ function HostPage() {
   return (
     <div className="host-page">
       <h1>Host</h1>
+      {!socketConnected && (
+        <p role="status">Verbinding verbroken. Opnieuw verbinden...</p>
+      )}
       <p className="game-code">Gamecode: {game.gameCode}</p>
       <h2>Spelers ({game.players.length})</h2>
       <ul className="player-list">
