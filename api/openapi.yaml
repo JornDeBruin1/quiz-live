@@ -78,6 +78,8 @@ paths:
           description: Spel niet gevonden
         '409':
           description: Deze naam is al in gebruik in dit spel
+        '410':
+          description: Het spel is al afgelopen
 
   /api/games/{code}/next-question:
     post:

@@ -25,6 +25,9 @@ export async function joinGame(gameCode, playerName) {
       if (error.status === 409) {
         throw new Error("Deze naam is al in gebruik in dit spel. Kies een andere naam.");
       }
+      if (error.status === 410) {
+        throw new Error("Dit spel is al afgelopen.");
+      }
       throw new Error("Kon niet meedoen. Probeer het zo opnieuw.");
     }
     throw error;

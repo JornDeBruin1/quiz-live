@@ -1,6 +1,7 @@
 package com.pubquiz.backend.service;
 
 import com.pubquiz.backend.exception.ForbiddenException;
+import com.pubquiz.backend.exception.GameFinishedException;
 import com.pubquiz.backend.exception.InvalidGameStateException;
 import com.pubquiz.backend.exception.PlayerNameTakenException;
 import com.pubquiz.backend.exception.QuizNotFoundException;
@@ -63,6 +64,10 @@ public class GameService {
         
         if (game == null) {
             return null;
+        }
+
+        if (game.getGameState().equals("GAME_FINISHED")) {
+            throw new GameFinishedException();
         }
 
         String cleanName = playerName.trim();

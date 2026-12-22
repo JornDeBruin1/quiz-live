@@ -43,4 +43,9 @@ public class ApiExceptionHandler {
     public ResponseEntity<Void> invalidQuestion() {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
     }
+
+    @ExceptionHandler(GameFinishedException.class)
+    public ResponseEntity<Void> gameFinished() {
+        return ResponseEntity.status(HttpStatus.GONE).build();
+    }
 }

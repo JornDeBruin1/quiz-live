@@ -1,6 +1,7 @@
 package com.pubquiz.backend;
 
 import com.pubquiz.backend.exception.ForbiddenException;
+import com.pubquiz.backend.exception.GameFinishedException;
 import com.pubquiz.backend.exception.InvalidGameStateException;
 import com.pubquiz.backend.exception.PlayerNameTakenException;
 import com.pubquiz.backend.model.Game;
@@ -474,5 +475,18 @@ class GameServiceTest {
                 .isInstanceOf(InvalidGameStateException.class);
         verify(messagingTemplate, times(1))
                 .convertAndSend(eq("/topic/game/" + GAME_CODE), any(GameEvent.class));
+    }
+    
+    @Test
+    void addPlayer_toFinishedGame_isRejected() {
+        Game game = new Game(GAME_CODE, HOST_ID);
+        game.finish();
+        when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
+
+        assertThatThrownBy(() -> gameService.addPlayer(GAME_CODE, "Anna"))
+                .isInstanceOf(GameFinishedException.class);
+
+        assertThat(game.getPlayers()).isEmpty();
+        verifyNoInteractions(messagingTemplate);
     }
 }
