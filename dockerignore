@@ -1,0 +1,4 @@
+**/local.properties
+**/target
+**/node_modules
+.git
