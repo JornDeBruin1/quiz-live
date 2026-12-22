@@ -1,9 +1,13 @@
 import Timer from "./Timer";
 
-function QuestionView({ currentQuestion }) {
+function QuestionView({ currentQuestion, answeringClosed }) {
   return (
     <div className="screen-page">
-      <Timer deadline={currentQuestion.deadline} />
+      {answeringClosed ? (
+        <p>Antwoorden gesloten</p>
+      ) : (
+        <Timer deadline={currentQuestion.deadline} />
+      )}
       <h2>{currentQuestion.text}</h2>
       <ul className="answer-list">
         {currentQuestion.answers.map((answer) => (

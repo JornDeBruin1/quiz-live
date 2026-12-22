@@ -45,6 +45,7 @@ function PlayerGame({ gameCode, playerName }) {
       <PlayerAnsweredView
         deadline={currentQuestion.deadline}
         answerFailed={answerFailed}
+        answeringClosed={answeringClosed}
       />
     );
   }

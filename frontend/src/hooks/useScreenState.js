@@ -7,6 +7,7 @@ function useScreenState(gameCode) {
   const [currentQuestion, setCurrentQuestion] = useState(null);
   const [questionResult, setQuestionResult] = useState(null);
   const [finalStandings, setFinalStandings] = useState(null);
+  const [answeringClosed, setAnsweringClosed] = useState(false);
   const event = useGameSocket(gameCode);
 
   useEffect(() => {
@@ -19,6 +20,7 @@ function useScreenState(gameCode) {
     if (event.type === "QUESTION_STARTED") {
       setCurrentQuestion(event.payload);
       setQuestionResult(null);
+      setAnsweringClosed(false);
     }
 
     if (event.type === "QUESTION_ENDED") {
@@ -30,9 +32,13 @@ function useScreenState(gameCode) {
       setQuestionResult(null);
       setFinalStandings(event.payload);
     }
+
+    if (event.type === "ANSWERING_CLOSED") {
+      setAnsweringClosed(true);
+    }
   }, [event, setGame]);
 
-  return { game, error, currentQuestion, questionResult, finalStandings };
+  return { game, error, currentQuestion, questionResult, finalStandings, answeringClosed };
 }
 
 export default useScreenState;

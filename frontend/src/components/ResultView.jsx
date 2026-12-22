@@ -1,3 +1,5 @@
+import { sortStandings } from "../utils/standings";
+
 function ResultView({ questionResult }) {
   return (
     <div className="screen-page">

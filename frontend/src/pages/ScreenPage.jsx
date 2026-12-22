@@ -7,8 +7,7 @@ import FinalStandingsView from "../components/FinalStandingsView";
 
 function ScreenPage() {
   const { gameCode } = useParams();
-  const { game, error, currentQuestion, questionResult, finalStandings } =
-    useScreenState(gameCode);
+  const { game, error, currentQuestion, questionResult, finalStandings, answeringClosed } = useScreenState(gameCode);
 
   if (error) {
     return <p>Spel niet gevonden voor gamecode {gameCode}</p>;
@@ -16,6 +15,10 @@ function ScreenPage() {
 
   if (!game) {
     return <p>Laden...</p>;
+  }
+
+    if (finalStandings) {
+    return <FinalStandingsView standings={finalStandings} />;
   }
 
   if (!currentQuestion) {
@@ -26,15 +29,11 @@ function ScreenPage() {
     return <ResultView questionResult={questionResult} />;
   }
 
-  if (finalStandings) {
-    return <FinalStandingsView standings={finalStandings} />;
-  }
-
-  if (!currentQuestion) {
-    return <LobbyView gameCode={gameCode} players={game.players} />;
-  }
-
-  return <QuestionView currentQuestion={currentQuestion} />;
+  return (
+    <QuestionView
+      currentQuestion={currentQuestion}
+      answeringClosed={answeringClosed}
+    />
+  );
 }
-
 export default ScreenPage;
