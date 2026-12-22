@@ -6,7 +6,7 @@ A host starts a quiz on a computer, the questions are displayed on a large scree
 
 The project is built as a learning project to explore modern frontend and backend development, real-time communication and full-stack application architecture.
 
-> **Status:** phases 0 to 12 are complete. The app works end to end on a local network, including on real phones. Phases 13 to 16 are still to do. See [Development Roadmap](#development-roadmap).
+> **Status:** phases 0 to 12 and 14 are complete. The app works end to end on a local network, including on real phones. Phases 13, 15 and 16 are still to do. See [Development Roadmap](#development-roadmap).
 
 ## Features
 
@@ -119,6 +119,8 @@ The backend is the authoritative source for the game state. Clients do not decid
 ### Testing
 
 * JUnit 5, Mockito and AssertJ (unit tests for the game and quiz services)
+* Integration tests with a running server, including WebSocket delivery over STOMP
+* A concurrency test for simultaneous answers
 
 ### Development
 
@@ -166,7 +168,7 @@ The exact structure may still change as the project develops.
 You need JDK 21, Maven, Node.js and PostgreSQL.
 
 1. **Database.** Create a local PostgreSQL database called `pubquiz`. Database credentials are kept in `backend/local.properties`, which is not committed to Git.
-2. **Backend.** In `backend/`, run `mvn spring-boot:run`. Run the unit tests with `mvn test`.
+2. **Backend.** In `backend/`, run `mvn spring-boot:run`. Run the tests with `mvn test`.
 3. **Frontend.** In `frontend/`, run `npm install` and then `npm run dev`. The app is served on port 5173.
 
 ### Trying it on a phone
@@ -308,7 +310,7 @@ The project is developed in phases. ✅ means done.
 
   Still open from this phase: animations and leaderboard animations.
 * ⬜ **Phase 13, Additional features.** Possible additions: image and music questions, true/false questions, teams, QR-code joining, random questions and answer order, categories, difficulty levels, bonus questions, avatars, power-ups.
-* ⬜ **Phase 14, Testing.** Backend logic, REST endpoints, WebSocket communication, state transitions, scoring and many simultaneous players, including a real concurrency test.
+* ✅ **Phase 14, Testing.** Backend logic, REST endpoints, WebSocket communication, state transitions, scoring and many simultaneous players, including a real concurrency test.
 * ⬜ **Phase 15, Security and error handling.** Keeping state after a page refresh, disconnecting players and hosts, late and repeated answers, invalid requests and WebSocket disconnects.
 * ⬜ **Phase 16, Deployment.** Frontend, backend and database hosting, environment variables, HTTPS, production WebSockets and a strict CORS configuration.
 
