@@ -19,6 +19,7 @@ The project is built as a learning project to explore modern frontend and backen
 * Games linked to a quiz, or to built-in demo questions when no quiz is chosen
 * Unique game codes and a player lobby
 * Join a game with a game code and a name, no account needed
+* Each player receives a private, game-scoped UUID token on joining; answer submissions use that token instead of the player's public name
 * Mobile-first player interface
 * Dedicated large-screen interface (wider layout, large game code and timer)
 * Host control panel
@@ -86,6 +87,7 @@ The backend is the authoritative source for the game state. Clients do not decid
 
 * **Server-authoritative game logic.** Question order, timer, validation and scoring all live on the backend.
 * **The correct answer stays on the server** until the question has ended. Clients receive a reduced question object without it.
+* **Player answer authentication uses a private game-scoped UUID token.** The joining phone receives its token in the join response; player tokens and game ownership IDs are excluded from broadcast events.
 * **Contract-first API.** The REST API is described in an OpenAPI file, and the backend generates its API interfaces and models from it.
 * **REST for the starting state, WebSockets for live updates.** The large screen fetches the current game once and then follows events.
 * **JWT in an `Authorization` header** instead of cookie sessions, because the frontend and backend will run on different domains.
@@ -189,7 +191,7 @@ Game Code: 482731
 
 ### 2. Players join
 
-Players open QuizLive on their phones and enter the game code and a name. No account is needed.
+Players open QuizLive on their phones and enter the game code and a name. No account is needed. The join response gives that phone a private UUID token for this game; the token is not included in the public player list or WebSocket events.
 
 ```text
 Game Code
@@ -218,13 +220,13 @@ Madrid        Rome
 
 ### 4. Players answer
 
-A player taps an answer. The phone then shows that the answer was sent while it waits for the others. Each player can answer once per question.
+A player taps an answer. The phone sends the selected answer with its private player token, rather than identifying itself by name. It then shows that the answer was sent while it waits for the others. Each player can answer once per question.
 
 ### 5. The server processes the answers
 
 The backend checks that:
 
-* the game and the player exist
+* the game exists and the submitted player token belongs to a player in that game
 * a question is active
 * the deadline has not passed
 * the player has not answered yet
@@ -311,7 +313,7 @@ The project is developed in phases. ✅ means done.
   Still open from this phase: animations and leaderboard animations.
 * ⬜ **Phase 13, Additional features.** Possible additions: image and music questions, true/false questions, teams, QR-code joining, random questions and answer order, categories, difficulty levels, bonus questions, avatars, power-ups.
 * ✅ **Phase 14, Testing.** Backend logic, REST endpoints, WebSocket communication, state transitions, scoring and many simultaneous players, including a real concurrency test.
-* ⬜ **Phase 15, Security and error handling.** Keeping state after a page refresh, disconnecting players and hosts, late and repeated answers, invalid requests and WebSocket disconnects.
+* ⬜ **Phase 15, Security and error handling.** Per-game player-token authentication and excluding player tokens/game ownership IDs from broadcast events are implemented. Remaining: keeping state after a page refresh, disconnecting players and hosts, late and repeated answers, invalid requests and WebSocket disconnects.
 * ⬜ **Phase 16, Deployment.** Frontend, backend and database hosting, environment variables, HTTPS, production WebSockets and a strict CORS configuration.
 
 ## Known Issues and Next Steps
