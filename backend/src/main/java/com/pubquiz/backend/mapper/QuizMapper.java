@@ -21,6 +21,8 @@ public class QuizMapper {
                 .id(question.getId())
                 .text(question.getText())
                 .answers(question.getAnswers())
-                .correctAnswer(question.getCorrectAnswer());
+                .correctAnswer(question.getCorrectAnswer())
+                .mediaType(question.getMediaType())
+                .mediaUrl(question.getMediaUrl());
     }
 }

@@ -59,7 +59,9 @@ public ResponseEntity<QuestionResponse> addQuestion(String id, AddQuestionReques
             currentHost.id(),
             addQuestionRequest.getText(),
             addQuestionRequest.getAnswers(),
-            addQuestionRequest.getCorrectAnswer());
+            addQuestionRequest.getCorrectAnswer(),
+            addQuestionRequest.getMediaType(),
+            addQuestionRequest.getMediaUrl());
 
     if (question == null) {
         return ResponseEntity.notFound().build();

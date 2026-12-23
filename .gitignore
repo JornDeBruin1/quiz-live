@@ -16,3 +16,8 @@ target/
 # OS
 .DS_Store
 Thumbs.db
+
+#firebase 
+firebase-debug.log
+fireb
+frontend/.firebase/

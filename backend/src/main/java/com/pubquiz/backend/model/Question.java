@@ -14,6 +14,8 @@ public class Question {
     @Id
     private String id;
     private String text;
+    private String mediaType;
+    private String mediaUrl;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @OrderColumn(name = "position")
@@ -45,5 +47,18 @@ public class Question {
 
     public String getCorrectAnswer() {
         return correctAnswer;
+    }
+
+    public String getMediaType() {
+        return mediaType;
+    }
+
+    public String getMediaUrl() {
+        return mediaUrl;
+    }
+
+    public void setMedia(String mediaType, String mediaUrl) {
+        this.mediaType = mediaType;
+        this.mediaUrl = mediaUrl;
     }
 }

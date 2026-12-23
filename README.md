@@ -123,6 +123,7 @@ The backend is the authoritative source for the game state. Clients do not decid
 
 * Frontend: Firebase Hosting (`pubquiz-2026.web.app`)
 * Backend: run locally with Maven; it connects to Neon using the credentials in `backend/local.properties`
+* Game night: the Firebase frontend reaches the local backend through a Cloudflare quick tunnel (see [Game night](#game-night-with-a-cloudflare-tunnel)); running everything over Wi-Fi is the [backup](#backup-running-locally-over-wi-fi)
 
 ### Testing
 
@@ -181,6 +182,36 @@ You need JDK 21, Maven and Node.js.
 3. **Frontend.** The hosted frontend stays on Firebase. In a browser on the same computer as the backend, its production build uses `http://localhost:8080` for API and WebSocket requests. For local development, in `frontend/`, run `npm install` and then `npm run dev`; the app is served on port 5173.
 
 The Firebase frontend can use the local Maven backend only from a browser on that same computer. Players opening the Firebase site on other devices cannot reach your computer's `localhost`; they need a publicly reachable backend URL, configured as `VITE_API_URL` when building the frontend, and that URL's origin must be added to `ALLOWED_ORIGINS`.
+
+### Game night with a Cloudflare tunnel
+
+The backend runs on a computer that stays on and awake. The host and players only need a browser and can be anywhere. Install the tunnel once with `winget install --id Cloudflare.cloudflared`.
+
+1. In `backend/`, start the backend (PowerShell):
+   ```powershell
+   mvn spring-boot:run
+   ```
+2. In a second terminal, start the tunnel and keep it open:
+   ```powershell
+   & "C:\Program Files (x86)\cloudflared\cloudflared.exe" tunnel --url http://localhost:8080
+   ```
+3. Wait a few minutes, then check that the new `trycloudflare.com` address resolves: `nslookup <address without https://> 1.1.1.1`.
+4. Put `VITE_API_URL=https://<address>.trycloudflare.com` in `frontend/.env.production.local`.
+5. In `frontend/`, run `npm run build` and `firebase deploy --only hosting`.
+6. Open `https://pubquiz-2026.web.app`.
+
+Restarting the tunnel gives a new address, so repeat steps 3 to 5. Quick tunnels have no uptime guarantee. Pause Windows updates for the evening.
+
+### Backup: running locally over Wi-Fi
+
+Backend and frontend run on the host computer. All players must be on the same Wi-Fi. An internet connection is still needed for the Neon database.
+
+1. In `backend/`, run `mvn spring-boot:run`.
+2. In `frontend/`, run `npm run dev -- --host`.
+3. Find the computer's IPv4 address with `ipconfig`.
+4. Open `http://<IPv4 address>:5173` on the host computer, the large screen and the phones. A QR code for this address makes joining easier.
+
+If phones cannot connect, allow Node.js and Java through the Windows firewall for private networks.
 
 ### Trying it on a phone
 

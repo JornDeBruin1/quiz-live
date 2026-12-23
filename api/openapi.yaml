@@ -389,6 +389,15 @@ components:
             type: string
         correctAnswer:
           type: string
+        mediaType:
+          type: string
+          nullable: true
+          pattern: '^(image|audio|video)$'
+        mediaUrl:
+          type: string
+          nullable: true
+          maxLength: 255
+          pattern: '^/media/.+'
 
     QuizResponse:
       type: object
@@ -431,6 +440,15 @@ components:
           type: string
           pattern: '.*\S.*'
           maxLength: 255
+        mediaType:
+          type: string
+          nullable: true
+          pattern: '^(image|audio|video)$'
+        mediaUrl:
+          type: string
+          nullable: true
+          maxLength: 255
+          pattern: '^/media/.+'
     RegisterRequest:
       type: object
       required: [username, password]
@@ -529,6 +547,15 @@ components:
         deadline:
           type: integer
           format: int64
+        mediaType:
+          type: string
+          nullable: true
+          pattern: '^(image|audio|video)$'
+        mediaUrl:
+          type: string
+          nullable: true
+          maxLength: 255
+          pattern: '^/media/.+'
 
     PlayerQuestionResult:
       type: object

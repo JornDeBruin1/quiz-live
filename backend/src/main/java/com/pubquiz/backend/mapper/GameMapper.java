@@ -44,7 +44,9 @@ public class GameMapper {
         response.currentQuestion(new PlayerQuestionSnapshot()
                 .text(question.getText())
                 .answers(question.getAnswers())
-                .deadline(game.getQuestionDeadline()));
+                .deadline(game.getQuestionDeadline())
+                .mediaType(question.getMediaType())
+                .mediaUrl(question.getMediaUrl()));
 
         if ("RESULTS_SHOWN".equals(game.getGameState())) {
             response.questionResult(new PlayerQuestionResult()
@@ -80,7 +82,9 @@ public class GameMapper {
             questionSnapshot = new PlayerQuestionSnapshot()
                     .text(session.currentQuestion().getText())
                     .answers(session.currentQuestion().getAnswers())
-                    .deadline(game.getQuestionDeadline());
+                    .deadline(game.getQuestionDeadline())
+                    .mediaType(session.currentQuestion().getMediaType())
+                    .mediaUrl(session.currentQuestion().getMediaUrl());
         }
 
         PlayerQuestionResult questionResult = null;

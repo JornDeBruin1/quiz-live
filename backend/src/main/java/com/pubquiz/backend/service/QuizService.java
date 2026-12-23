@@ -43,9 +43,17 @@ public class QuizService {
         return quiz;
     }
 
+    // Vraag zonder media: zo blijven bestaande aanroepen en tests werken
     @Transactional
     public Question addQuestion(String quizId, String hostId, String text,
                                 List<String> answers, String correctAnswer) {
+        return addQuestion(quizId, hostId, text, answers, correctAnswer, null, null);
+    }
+
+    @Transactional
+    public Question addQuestion(String quizId, String hostId, String text,
+                                List<String> answers, String correctAnswer,
+                                String mediaType, String mediaUrl) {
         Quiz quiz = quizRepository.findById(quizId).orElse(null);
 
         if (quiz == null) {
@@ -57,8 +65,13 @@ public class QuizService {
         if (!answers.contains(correctAnswer)) {
             throw new InvalidQuestionException();
         }
+        // Type en bestand horen bij elkaar: allebei ingevuld of allebei leeg
+        if ((mediaType == null) != (mediaUrl == null)) {
+            throw new InvalidQuestionException();
+        }
 
         Question question = new Question(UUID.randomUUID().toString(), text, answers, correctAnswer);
+        question.setMedia(mediaType, mediaUrl);
         quiz.addQuestion(question);
         quizRepository.save(quiz);
         return question;
