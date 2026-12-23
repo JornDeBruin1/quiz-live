@@ -125,7 +125,9 @@ public class GameService {
         QuestionForClient safeQuestion = new QuestionForClient(
                 question.getText(),
                 question.getAnswers(),
-                game.getQuestionDeadline()
+                game.getQuestionDeadline(),
+                question.getMediaType(),
+                question.getMediaUrl()
         );
         broadcast(gameCode, "QUESTION_STARTED", safeQuestion);
 
@@ -294,7 +296,8 @@ public class GameService {
         return code;
     }
 
-    private record QuestionForClient(String text, List<String> answers, long deadline) {
+    private record QuestionForClient(String text, List<String> answers, long deadline,
+                                    String mediaType, String mediaUrl) {
     }
 
     private record QuestionResult(String correctAnswer, List<Player> leaderboard) {
