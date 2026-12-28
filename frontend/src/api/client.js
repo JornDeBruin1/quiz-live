@@ -16,16 +16,18 @@ export function setUnauthorizedHandler(handler) {
 
 export async function request(path, { method = "GET", body, headers: extraHeaders = {} } = {},) {
   const hasBody = body !== undefined;
+  // Een bestand gaat als FormData: de browser zet dan zelf de Content-Type
+  const isFile = body instanceof FormData;
   const token = getToken();
 
   const headers = { ...extraHeaders };
-  if (hasBody) headers["Content-Type"] = "application/json";
+  if (hasBody && !isFile) headers["Content-Type"] = "application/json";
   if (token) headers["Authorization"] = `Bearer ${token}`;
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method,
     headers,
-    body: hasBody ? JSON.stringify(body) : undefined,
+    body: !hasBody ? undefined : isFile ? body : JSON.stringify(body),
   });
 
   if (!response.ok) {

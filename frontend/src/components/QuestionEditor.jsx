@@ -5,6 +5,7 @@ function QuestionEditor({
   onTextChange,
   onAnswerChange,
   onCorrectAnswerChange,
+  onFileChange,
   onRemove,
 }) {
   return (
@@ -16,6 +17,15 @@ function QuestionEditor({
         value={question.text}
         onChange={(e) => onTextChange(e.target.value)}
       />
+
+      <label>
+        Afbeelding, audio of video (niet verplicht)
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/gif,image/webp,audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/x-m4a,video/mp4,video/webm"
+          onChange={(e) => onFileChange(e.target.files[0] ?? null)}
+        />
+      </label>
 
       {question.answers.map((answer, aIndex) => (
         <input

@@ -15,6 +15,8 @@ export function describeGameError(error) {
         return "Niet gevonden. Bestaat deze quiz of dit spel nog?";
       case 409:
         return "Dat kan nu niet. Wacht tot de huidige vraag is afgelopen.";
+      case 413:
+        return "Het bestand is te groot (maximaal 50 MB).";
       default:
         return "Er ging iets mis op de server. Probeer het zo opnieuw.";
     }

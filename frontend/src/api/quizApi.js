@@ -4,10 +4,16 @@ export function createQuiz(title) {
   return request("/quizzes", { method: "POST", body: { title } });
 }
 
-export function addQuestion(quizId, { text, answers, correctAnswer }) {
+export function uploadMedia(file) {
+  const form = new FormData();
+  form.append("file", file);
+  return request("/media", { method: "POST", body: form });
+}
+
+export function addQuestion(quizId, { text, answers, correctAnswer, mediaType, mediaUrl }) {
   return request(`/quizzes/${quizId}/questions`, {
     method: "POST",
-    body: { text, answers, correctAnswer },
+    body: { text, answers, correctAnswer, mediaType, mediaUrl },
   });
 }
 

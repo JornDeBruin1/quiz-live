@@ -13,6 +13,7 @@ function QuizEditorPage() {
     updateQuestionText,
     updateAnswer,
     updateCorrectAnswer,
+    updateFile,
     addNewQuestion,
     removeQuestion,
     validate,
@@ -52,13 +53,14 @@ function QuizEditorPage() {
 
         {questions.map((question, qIndex) => (
           <QuestionEditor
-            key={qIndex}
+            key={question.id}
             question={question}
             number={qIndex + 1}
             canRemove={questions.length > 1}
             onTextChange={(text) => updateQuestionText(qIndex, text)}
             onAnswerChange={(aIndex, text) => updateAnswer(qIndex, aIndex, text)}
             onCorrectAnswerChange={(answer) => updateCorrectAnswer(qIndex, answer)}
+            onFileChange={(file) => updateFile(qIndex, file)}
             onRemove={() => removeQuestion(qIndex)}
           />
         ))}

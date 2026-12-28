@@ -1,8 +1,14 @@
 import { useState } from "react";
-import { createQuiz, addQuestion } from "../api/quizApi";
+import { createQuiz, addQuestion, uploadMedia } from "../api/quizApi";
+
+// Zelfde grens als in application.properties
+const MAX_FILE_BYTES = 50 * 1024 * 1024;
+
+// Vaste id per vraag: anders schuift het gekozen bestand mee bij het verwijderen van een vraag
+let nextId = 0;
 
 function emptyQuestion() {
-  return { text: "", answers: ["", "", "", ""], correctAnswer: "" };
+  return { id: nextId++, file: null, text: "", answers: ["", "", "", ""], correctAnswer: "" };
 }
 
 // Formulierstate en opslaan van de quiz-editor. De pagina toont alleen.
@@ -37,6 +43,12 @@ function useQuizEditor() {
     );
   }
 
+  function updateFile(questionIndex, file) {
+    setQuestions((prev) =>
+      prev.map((q, i) => (i === questionIndex ? { ...q, file } : q))
+    );
+  }
+
   function addNewQuestion() {
     setQuestions((prev) => [...prev, emptyQuestion()]);
   }
@@ -48,6 +60,7 @@ function useQuizEditor() {
   // Spaties weg en lege antwoordvelden eruit, zodat spelers geen lege knoppen zien
   function cleanQuestions() {
     return questions.map((q) => ({
+      file: q.file,
       text: q.text.trim(),
       answers: q.answers.map((a) => a.trim()).filter((a) => a !== ""),
       correctAnswer: q.correctAnswer.trim(),
@@ -65,6 +78,9 @@ function useQuizEditor() {
       const q = cleaned[i];
       const n = i + 1;
 
+      if (q.file && q.file.size > MAX_FILE_BYTES) {
+        return `Het bestand bij vraag ${n} is groter dan 50 MB.`;
+      }
       if (q.text === "") {
         return `Vraag ${n} heeft nog geen vraagtekst.`;
       }
@@ -86,9 +102,16 @@ function useQuizEditor() {
   }
 
   async function save() {
+    // Eerst alle bestanden: mislukt een upload, dan ontstaat er geen halve quiz
+    const prepared = [];
+    for (const { file, ...question } of cleanQuestions()) {
+      const media = file ? await uploadMedia(file) : {};
+      prepared.push({ ...question, ...media });
+    }
+
     const quiz = await createQuiz(title.trim());
 
-    for (const question of cleanQuestions()) {
+    for (const question of prepared) {
       await addQuestion(quiz.id, question);
     }
 
@@ -102,6 +125,7 @@ function useQuizEditor() {
     updateQuestionText,
     updateAnswer,
     updateCorrectAnswer,
+    updateFile,
     addNewQuestion,
     removeQuestion,
     validate,
