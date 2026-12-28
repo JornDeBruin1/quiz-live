@@ -12,7 +12,7 @@ export default function QuizListItem({ quiz, onDelete }) {
         <span>{count} {count === 1 ? "vraag" : "vragen"}</span>
       </div>
       <div className="quiz-actions">
-        <Link to={`/quiz-editor?quizId=${quiz.id}`}>Bewerken</Link>
+        <Link to={`/quiz-editor?quizId=${quiz.id}`} className="quiz-edit">Bewerken</Link>
         <button type="button" className="secondary" onClick={() => onDelete(quiz)}>Verwijderen</button>
         <button type="button" className="secondary" onClick={() => exportQuiz(quiz).catch(() => window.alert("Exporteren mislukt: een mediabestand kon niet worden opgehaald."))}>Exporteren</button>
         <Link to={`/host?quizId=${quiz.id}`} className="button-link">Spel starten</Link>

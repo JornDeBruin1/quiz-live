@@ -574,9 +574,15 @@ button:not(:disabled):active, .button-link:active, .back-link:active { transform
 .media-preview { display: block; max-width: 100%; max-height: 12rem; }
 .move-buttons { display: flex; gap: var(--space-2); }
 .question-editor .move-buttons button:disabled { opacity: 0.4; }
-.quiz-actions { flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.quiz-actions { flex: 1 1 100%; flex-wrap: wrap; align-items: center; justify-content: flex-end; min-width: 0; }
 .quiz-list li > .quiz-actions > a:not(.button-link) { display: inline-flex; align-items: center; }
 .remove-player { margin: 0 0 0 var(--space-3); padding: var(--space-1) var(--space-3); }
 .connection-lost { padding: var(--space-2); border: 2px solid var(--color-danger-text); border-radius: var(--radius); }
 .category-view h1 { font-size: clamp(3rem, 10vw, 8rem); margin: var(--space-4) 0; }
 .category-view img { max-width: 100%; max-height: 50vh; border-radius: var(--radius); }
+
+/* Vier gelijke knoppen: 2 x 2 */
+.quiz-list li > .quiz-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); width: 100%; margin: 0; }
+.quiz-list li > .quiz-actions > * { display: inline-flex; align-items: center; justify-content: center; width: 100%; }
+.quiz-actions .quiz-edit { color: var(--color-text); font-weight: 700; text-decoration: none; border: 2px solid var(--color-border); border-radius: 999px; }
+@media (hover: hover) { .quiz-actions .quiz-edit:hover { border-color: var(--color-accent); } }

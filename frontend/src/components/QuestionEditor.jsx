@@ -30,14 +30,15 @@ function QuestionEditor({
         value={question.category}
         onChange={(e) => onChange({ category: e.target.value, categoryImage: undefined, categoryFile: null })}
       />
-      {question.category.trim() !== "" && (
-        <label>
-          Afbeelding voor deze categorie (een keer kiezen is genoeg)
-          <input type="file" accept="image/jpeg,image/png,image/gif,image/webp"
-            onChange={(e) => onChange({ categoryFile: e.target.files[0] ?? null })} />
-          <MediaPreview file={question.categoryFile} url={question.categoryImage} type="image" />
-        </label>
-      )}
+      <label>
+        {question.category.trim()
+          ? "Afbeelding voor deze categorie (een keer kiezen is genoeg)"
+          : "Afbeelding voor de categorie (vul eerst hierboven een categorie in)"}
+        <input type="file" accept="image/jpeg,image/png,image/gif,image/webp"
+          disabled={!question.category.trim()}
+          onChange={(e) => onChange({ categoryFile: e.target.files[0] ?? null })} />
+        <MediaPreview file={question.categoryFile} url={question.categoryImage} type="image" />
+      </label>
       <input
         type="text"
         placeholder="Vraagtekst"
