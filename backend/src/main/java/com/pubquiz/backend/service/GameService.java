@@ -217,7 +217,7 @@ public class GameService {
         List<String> correct = currentQuestion.getCorrectAnswers();
         long right = answers.stream().filter(correct::contains).count();
         long wrong = answers.size() - right;
-        int points = (int) (MAX_POINTS * Math.max(0, right - wrong) / correct.size());
+        int points = (int) (MAX_POINTS * Math.max(0, 2 * right - wrong) / (2 * correct.size()));
 
         if (points > 0) {
             long elapsedMs = System.currentTimeMillis() - game.getQuestionStartTime();
