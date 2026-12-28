@@ -42,25 +42,25 @@ public class QuizService {
         }
         return quiz;
     }
-
-    // Vraag zonder media: zo blijven bestaande aanroepen en tests werken
+    
+    // zonder media zodat de test niet faalt, maar de echte methode hieronder wordt gebruikt
     @Transactional
     public Question addQuestion(String quizId, String hostId, String text,
                                 List<String> answers, String correctAnswer) {
-        return addQuestion(quizId, hostId, text, answers, correctAnswer, null, null);
-    }
-
-    @Transactional
-    public Question addQuestion(String quizId, String hostId, String text,
-                                List<String> answers, String correctAnswer,
-                                String mediaType, String mediaUrl) {
-        return addQuestion(quizId, hostId, text, answers, List.of(correctAnswer), mediaType, mediaUrl);
+        return addQuestion(quizId, hostId, text, answers, List.of(correctAnswer), null, null);
     }
 
     @Transactional
     public Question addQuestion(String quizId, String hostId, String text,
                                 List<String> answers, List<String> correctAnswers,
                                 String mediaType, String mediaUrl) {
+        return addQuestion(quizId, hostId, text, answers, correctAnswers, mediaType, mediaUrl, false);
+    }
+
+    @Transactional
+    public Question addQuestion(String quizId, String hostId, String text,
+                                List<String> answers, List<String> correctAnswers,
+                                String mediaType, String mediaUrl, boolean order) {
         Quiz quiz = quizRepository.findById(quizId).orElse(null);
 
         if (quiz == null) {
@@ -80,6 +80,7 @@ public class QuizService {
 
         Question question = new Question(UUID.randomUUID().toString(), text, answers, correctAnswers.get(0));
         question.setCorrectAnswers(correctAnswers);
+        if (order) question.setType("ORDER");
         question.setMedia(mediaType, mediaUrl);
         quiz.addQuestion(question);
         quizRepository.save(quiz);

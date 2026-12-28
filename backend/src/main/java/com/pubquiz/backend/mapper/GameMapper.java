@@ -43,11 +43,12 @@ public class GameMapper {
 
         response.currentQuestion(new PlayerQuestionSnapshot()
                 .text(question.getText())
-                .answers(question.getAnswers())
+                .answers(question.getDisplayAnswers(game.getGameCode()))
                 .deadline(game.getQuestionDeadline())
                 .mediaType(question.getMediaType())
                 .mediaUrl(question.getMediaUrl())
-                .multiple(question.getCorrectAnswers().size() > 1));
+                .multiple(question.getCorrectAnswers().size() > 1)
+                .order(question.isOrder()));
 
         if ("RESULTS_SHOWN".equals(game.getGameState())) {
             response.questionResult(new PlayerQuestionResult()
@@ -82,11 +83,12 @@ public class GameMapper {
         if (session.currentQuestion() != null) {
             questionSnapshot = new PlayerQuestionSnapshot()
                     .text(session.currentQuestion().getText())
-                    .answers(session.currentQuestion().getAnswers())
+                    .answers(session.currentQuestion().getDisplayAnswers(game.getGameCode()))
                     .deadline(game.getQuestionDeadline())
                     .mediaType(session.currentQuestion().getMediaType())
                     .mediaUrl(session.currentQuestion().getMediaUrl())
-                    .multiple(session.currentQuestion().getCorrectAnswers().size() > 1);
+                    .multiple(session.currentQuestion().getCorrectAnswers().size() > 1)
+                    .order(session.currentQuestion().isOrder());
         }
 
         PlayerQuestionResult questionResult = null;

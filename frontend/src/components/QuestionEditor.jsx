@@ -7,6 +7,7 @@ function QuestionEditor({
   onToggleCorrect,
   onFileChange,
   onRemove,
+  onOrderChange,
 }) {
   return (
     <div className="question-editor">
@@ -27,15 +28,22 @@ function QuestionEditor({
         />
       </label>
 
-      <p>Vink de juiste antwoorden aan</p>
+      <label>
+        <input type="checkbox" checked={question.order}
+          onChange={(e) => onOrderChange(e.target.checked)} />
+        Volgordevraag
+      </label>
+      <p>{question.order ? "Vul in de juiste volgorde in" : "Vink de juiste antwoorden aan"}</p>
       {question.answers.map((answer, aIndex) => (
         <div key={aIndex} className="answer-row">
-          <input
-            type="checkbox"
-            aria-label={`Antwoord ${aIndex + 1} is juist`}
-            checked={question.correct.includes(aIndex)}
-            onChange={() => onToggleCorrect(aIndex)}
-          />
+          {!question.order && (
+            <input
+              type="checkbox"
+              aria-label={`Antwoord ${aIndex + 1} is juist`}
+              checked={question.correct.includes(aIndex)}
+              onChange={() => onToggleCorrect(aIndex)}
+            />
+          )}
           <input
             type="text"
             placeholder={`Antwoord ${aIndex + 1}`}

@@ -10,10 +10,10 @@ export function uploadMedia(file) {
   return request("/media", { method: "POST", body: form });
 }
 
-export function addQuestion(quizId, { text, answers, correctAnswers, mediaType, mediaUrl }) {
+export function addQuestion(quizId, { text, answers, correctAnswers, order , mediaType, mediaUrl }) {
   return request(`/quizzes/${quizId}/questions`, {
     method: "POST",
-    body: { text, answers, correctAnswers, mediaType, mediaUrl },
+    body: { text, answers, correctAnswers, order, mediaType, mediaUrl },
   });
 }
 

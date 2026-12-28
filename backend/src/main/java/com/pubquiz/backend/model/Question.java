@@ -16,6 +16,7 @@ public class Question {
     private String text;
     private String mediaType;
     private String mediaUrl;
+    private String type;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @OrderColumn(name = "position")
@@ -25,6 +26,11 @@ public class Question {
 
     protected Question() {
     }
+
+    public boolean isOrder() {
+        return "ORDER".equals(type);
+    }
+
 
     public Question(String id, String text, List<String> answers, String correctAnswer) {
         this.id = id;
@@ -50,6 +56,7 @@ public class Question {
     private java.util.Set<String> extraCorrectAnswers = new java.util.LinkedHashSet<>();
 
     public List<String> getCorrectAnswers() {
+        if (isOrder()) return answers;
         List<String> all = new java.util.ArrayList<>();
         all.add(correctAnswer);
         all.addAll(extraCorrectAnswers);
@@ -77,5 +84,18 @@ public class Question {
     public void setMedia(String mediaType, String mediaUrl) {
         this.mediaType = mediaType;
         this.mediaUrl = mediaUrl;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public List<String> getDisplayAnswers(String gameCode) {
+        if (!isOrder()) return answers;
+        List<String> mixed = new java.util.ArrayList<>(answers);
+        java.util.Collections.shuffle(mixed, new java.util.Random((gameCode + id).hashCode()));
+        // Husselen kan toevallig de juiste volgorde geven
+        if (mixed.equals(answers)) java.util.Collections.rotate(mixed, 1);
+        return mixed;
     }
 }

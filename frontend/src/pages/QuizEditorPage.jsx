@@ -14,6 +14,7 @@ function QuizEditorPage() {
     updateAnswer,
     toggleCorrect,
     updateFile,
+    updateOrder,
     addNewQuestion,
     removeQuestion,
     validate,
@@ -61,6 +62,7 @@ function QuizEditorPage() {
             onAnswerChange={(aIndex, text) => updateAnswer(qIndex, aIndex, text)}
             onToggleCorrect={(aIndex) => toggleCorrect(qIndex, aIndex)}
             onFileChange={(file) => updateFile(qIndex, file)}
+            onOrderChange={(order) => updateOrder(qIndex, order)}
             onRemove={() => removeQuestion(qIndex)}
           />
         ))}

@@ -45,6 +45,7 @@ function PlayerGame({ gameCode, playerName, playerToken, onInvalidSession }) {
         questionResult={questionResult}
         selectedAnswers={selectedAnswers}
         playerName={playerName}
+        isOrder={currentQuestion?.order}
       />
     );
   }

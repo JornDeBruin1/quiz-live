@@ -8,8 +8,9 @@ const MAX_FILE_BYTES = 50 * 1024 * 1024;
 let nextId = 0;
 
 function emptyQuestion() {
-  return { id: nextId++, file: null, text: "", answers: ["", "", "", ""], correct: [] };
+  return { id: nextId++, file: null, text: "", answers: ["", "", "", ""], correct: [], order: false };
 }
+
 
 // Formulierstate en opslaan van de quiz-editor. De pagina toont alleen.
 function useQuizEditor() {
@@ -56,6 +57,10 @@ function useQuizEditor() {
     );
   }
 
+  function updateOrder(index, order) {
+    setQuestions((prev) => prev.map((q, i) => (i === index ? { ...q, order } : q)));
+  }
+
   function addNewQuestion() {
     setQuestions((prev) => [...prev, emptyQuestion()]);
   }
@@ -70,8 +75,10 @@ function useQuizEditor() {
       file: q.file,
       text: q.text.trim(),
       answers: q.answers.map((a) => a.trim()).filter((a) => a !== ""),
+      order: q.order,
       // correct bevat de nummers van de aangevinkte velden
-      correctAnswers: q.correct.map((i) => q.answers[i].trim()).filter((a) => a !== ""),
+      correctAnswers: (q.order ? q.answers : q.correct.map((i) => q.answers[i]))
+        .map((a) => a.trim()).filter((a) => a !== ""),
     }));
   }
 
@@ -134,8 +141,10 @@ function useQuizEditor() {
     addNewQuestion,
     removeQuestion,
     validate,
+    updateOrder,
     save,
   };
+
 }
 
 export default useQuizEditor;

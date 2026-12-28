@@ -122,11 +122,12 @@ public class GameService {
 
         QuestionForClient safeQuestion = new QuestionForClient(
                 question.getText(),
-                question.getAnswers(),
+                question.getDisplayAnswers(gameCode),
                 game.getQuestionDeadline(),
                 question.getMediaType(),
                 question.getMediaUrl(),
-                question.getCorrectAnswers().size() > 1
+                question.getCorrectAnswers().size() > 1,
+                question.isOrder()
         );
         broadcast(gameCode, "QUESTION_STARTED", safeQuestion);
 
@@ -210,6 +211,10 @@ public class GameService {
             return false;
         }
 
+        if (currentQuestion.isOrder() && answers.size() != currentQuestion.getAnswers().size()) {
+            return false;
+        }
+
         game.markPlayerAnswered(playerToken);
         player.recordAnswers(answers);
 
@@ -218,6 +223,13 @@ public class GameService {
         long right = answers.stream().filter(correct::contains).count();
         long wrong = answers.size() - right;
         int points = (int) (MAX_POINTS * Math.max(0, 2 * right - wrong) / (2 * correct.size()));
+
+        if (currentQuestion.isOrder()) {
+            long inPlace = java.util.stream.IntStream.range(0, correct.size())
+                    .filter(i -> correct.get(i).equals(answers.get(i)))
+                    .count();
+            points = (int) (MAX_POINTS * inPlace / correct.size());
+        }
 
         if (points > 0) {
             long elapsedMs = System.currentTimeMillis() - game.getQuestionStartTime();
@@ -294,10 +306,11 @@ public class GameService {
         return code;
     }
 
-    private record QuestionForClient(String text, List<String> answers, long deadline,
-                                    String mediaType, String mediaUrl, boolean multiple) {
+    private record QuestionResult(List<String> correctAnswers, List<Player> leaderboard) {
     }
 
-    private record QuestionResult(List<String> correctAnswers, List<Player> leaderboard) {
+    private record QuestionForClient(String text, List<String> answers, long deadline,
+                                String mediaType, String mediaUrl, boolean multiple,
+                                boolean order) {
     }
 }

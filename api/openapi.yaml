@@ -487,6 +487,8 @@ components:
       type: object
       required: [text, answers, correctAnswers]
       properties:
+        order:
+          type: boolean
         text:
           type: string
           pattern: '.*\S.*'
@@ -624,6 +626,8 @@ components:
           nullable: true
           maxLength: 255
           pattern: '^/media/.+'
+        order:
+          type: boolean
 
     PlayerQuestionResult:
       type: object

@@ -30,42 +30,44 @@ public class QuizController implements QuizzesApi {
     }
 
     @Override
-public ResponseEntity<QuizResponse> createQuiz(CreateQuizRequest createQuizRequest) {
-    Quiz quiz = quizService.createQuiz(createQuizRequest.getTitle(), currentHost.id());
-    return ResponseEntity.ok(quizMapper.toQuizResponse(quiz));
-}
-
-@Override
-public ResponseEntity<List<QuizResponse>> listMyQuizzes() {
-    List<QuizResponse> quizzes = quizService.getQuizzesOf(currentHost.id()).stream()
-            .map(quizMapper::toQuizResponse)
-            .toList();
-    return ResponseEntity.ok(quizzes);
-}
-
-@Override
-public ResponseEntity<QuizResponse> getQuiz(String id) {
-    Quiz quiz = quizService.getOwnedQuiz(id, currentHost.id());
-    if (quiz == null) {
-        return ResponseEntity.notFound().build();
+    public ResponseEntity<QuizResponse> createQuiz(CreateQuizRequest createQuizRequest) {
+        Quiz quiz = quizService.createQuiz(createQuizRequest.getTitle(), currentHost.id());
+        return ResponseEntity.ok(quizMapper.toQuizResponse(quiz));
     }
-    return ResponseEntity.ok(quizMapper.toQuizResponse(quiz));
-}
 
-@Override
-public ResponseEntity<QuestionResponse> addQuestion(String id, AddQuestionRequest addQuestionRequest) {
-    Question question = quizService.addQuestion(
-            id,
-            currentHost.id(),
-            addQuestionRequest.getText(),
-            addQuestionRequest.getAnswers(),
-            addQuestionRequest.getCorrectAnswers(),
-            addQuestionRequest.getMediaType(),
-            addQuestionRequest.getMediaUrl());
-
-    if (question == null) {
-        return ResponseEntity.notFound().build();
+    @Override
+    public ResponseEntity<List<QuizResponse>> listMyQuizzes() {
+        List<QuizResponse> quizzes = quizService.getQuizzesOf(currentHost.id()).stream()
+                .map(quizMapper::toQuizResponse)
+                .toList();
+        return ResponseEntity.ok(quizzes);
     }
-    return ResponseEntity.ok(quizMapper.toQuestionResponse(question));
-}
+
+    @Override
+    public ResponseEntity<QuizResponse> getQuiz(String id) {
+        Quiz quiz = quizService.getOwnedQuiz(id, currentHost.id());
+        if (quiz == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(quizMapper.toQuizResponse(quiz));
+    }
+
+    @Override
+    public ResponseEntity<QuestionResponse> addQuestion(String id, AddQuestionRequest addQuestionRequest) {
+        Question question = quizService.addQuestion(
+                id,
+                currentHost.id(),
+                addQuestionRequest.getText(),
+                addQuestionRequest.getAnswers(),
+                addQuestionRequest.getCorrectAnswers(),
+                addQuestionRequest.getMediaType(),
+                addQuestionRequest.getMediaUrl(),
+                Boolean.TRUE.equals(addQuestionRequest.getOrder())
+            );
+
+        if (question == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(quizMapper.toQuestionResponse(question));
+    }
 }
