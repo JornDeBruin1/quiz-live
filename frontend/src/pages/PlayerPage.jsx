@@ -8,7 +8,11 @@ import {
 } from "../api/playerSession";
 
 function PlayerPage() {
-  const [session, setSession] = useState(loadPlayerSession);
+  const [session, setSession] = useState(() => {
+    const saved = loadPlayerSession();
+    const code = new URLSearchParams(window.location.search).get("code");
+    return code && saved?.gameCode !== code ? null : saved;
+  });
   const [notice, setNotice] = useState(null);
 
   function handleJoined(player, gameCode) {

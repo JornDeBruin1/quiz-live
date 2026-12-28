@@ -2,7 +2,9 @@ import { useState } from "react";
 import { joinGame } from "./api/gameApi";
 
 function JoinScreen({ onJoined }) {
-  const [gameCode, setGameCode] = useState("");
+  const [gameCode, setGameCode] = useState(
+      () => new URLSearchParams(window.location.search).get("code") ?? ""
+  );
   const [playerName, setPlayerName] = useState("");
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
