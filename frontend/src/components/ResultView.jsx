@@ -7,7 +7,7 @@ function ResultView({ questionResult }) {
       <p className="correct-answer">{questionResult.correctAnswers.join(", ")}</p>
       <h3>Stand:</h3>
       <ol className="leaderboard">
-        {sortStandings(questionResult.leaderboard).map((player) => (
+        {sortStandings(questionResult.leaderboard).slice(0, 5).map((player) => (
           <li key={player.name}>
             <span className="name">{player.name}</span>
             <span>{player.score} punten</span>

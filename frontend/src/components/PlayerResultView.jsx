@@ -1,3 +1,5 @@
+import { rankPlayers } from "../utils/standings";
+
 function PlayerResultView({ questionResult, selectedAnswers, playerName, isOrder }) {
   const { correctAnswers } = questionResult;
   const answered = selectedAnswers.length > 0;
@@ -5,7 +7,7 @@ function PlayerResultView({ questionResult, selectedAnswers, playerName, isOrder
     isOrder ? correctAnswers[i] === a : correctAnswers.includes(a)).length;
   const wrong = selectedAnswers.length - right;
   const wasCorrect = right === correctAnswers.length && wrong === 0;
-  const me = questionResult.leaderboard.find((p) => p.name === playerName);
+  const me = rankPlayers(questionResult.leaderboard).find((p) => p.name === playerName);
   let bannerText = "Fout!";
   let bannerClass = "incorrect";
   if (wasCorrect) {
@@ -25,7 +27,7 @@ function PlayerResultView({ questionResult, selectedAnswers, playerName, isOrder
         {bannerText}
       </p>
       <p>Correct antwoord: <strong>{correctAnswers.join(", ")}</strong></p>
-      {me && <p>Jouw totaalscore: <strong>{me.score} punten</strong></p>}
+      {me && <p><strong>{me.rank}e plek</strong>, {me.score} punten</p>}
       <p className="muted">Wachten op de volgende vraag...</p>
     </div>
   );
