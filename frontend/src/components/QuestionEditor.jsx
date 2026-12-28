@@ -8,6 +8,7 @@ function QuestionEditor({
   onFileChange,
   onRemove,
   onOrderChange,
+  onTrueFalse,
 }) {
   return (
     <div className="question-editor">
@@ -27,7 +28,9 @@ function QuestionEditor({
           onChange={(e) => onFileChange(e.target.files[0] ?? null)}
         />
       </label>
-
+      <button type="button" className="secondary" onClick={onTrueFalse}>
+        Waar / niet waar
+      </button>
       <label>
         <input type="checkbox" checked={question.order}
           onChange={(e) => onOrderChange(e.target.checked)} />

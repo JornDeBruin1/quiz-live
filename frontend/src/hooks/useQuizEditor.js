@@ -61,6 +61,21 @@ function useQuizEditor() {
     setQuestions((prev) => prev.map((q, i) => (i === index ? { ...q, order } : q)));
   }
 
+  function makeTrueFalse(index) {
+    setQuestions((prev) =>
+      prev.map((q, i) => {
+        if (i !== index) return q;
+        const isTrueFalse = q.answers.join() === "Waar,Niet waar";
+        return {
+          ...q,
+          order: false,
+          correct: [],
+          answers: isTrueFalse ? ["", "", "", ""] : ["Waar", "Niet waar"],
+        };
+      })
+    );
+  }
+
   function addNewQuestion() {
     setQuestions((prev) => [...prev, emptyQuestion()]);
   }
@@ -143,6 +158,7 @@ function useQuizEditor() {
     validate,
     updateOrder,
     save,
+    makeTrueFalse,
   };
 
 }

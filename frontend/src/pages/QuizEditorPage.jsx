@@ -15,6 +15,7 @@ function QuizEditorPage() {
     toggleCorrect,
     updateFile,
     updateOrder,
+    makeTrueFalse,
     addNewQuestion,
     removeQuestion,
     validate,
@@ -64,6 +65,7 @@ function QuizEditorPage() {
             onFileChange={(file) => updateFile(qIndex, file)}
             onOrderChange={(order) => updateOrder(qIndex, order)}
             onRemove={() => removeQuestion(qIndex)}
+            onTrueFalse={() => makeTrueFalse(qIndex)}
           />
         ))}
 
