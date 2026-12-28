@@ -421,20 +421,23 @@ components:
 
     AnswerRequest:
       type: object
-      required: [playerToken, answer]
+      required: [playerToken, answers]
       properties:
         playerToken:
           type: string
           maxLength: 36
           description: UUID-token dat de speler bij het meedoen heeft ontvangen
-        answer:
-          type: string
-          pattern: '.*\S.*'
-          maxLength: 255
+        answers:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            pattern: '.*\S.*'
+            maxLength: 255
 
     QuestionResponse:
       type: object
-      required: [id, text, answers, correctAnswer]
+      required: [id, text, answers, correctAnswers]
       properties:
         id:
           type: string
@@ -444,8 +447,10 @@ components:
           type: array
           items:
             type: string
-        correctAnswer:
-          type: string
+        correctAnswers:
+          type: array
+          items:
+            type: string
         mediaType:
           type: string
           nullable: true
@@ -480,7 +485,7 @@ components:
 
     AddQuestionRequest:
       type: object
-      required: [text, answers, correctAnswer]
+      required: [text, answers, correctAnswers]
       properties:
         text:
           type: string
@@ -493,10 +498,13 @@ components:
             type: string
             pattern: '.*\S.*'
             maxLength: 255
-        correctAnswer:
-          type: string
-          pattern: '.*\S.*'
-          maxLength: 255
+        correctAnswers:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            pattern: '.*\S.*'
+            maxLength: 255
         mediaType:
           type: string
           nullable: true
@@ -564,7 +572,7 @@ components:
         - playerName
         - gameState
         - hasAnswered
-        - selectedAnswer
+        - selectedAnswers
         - currentQuestion
         - questionResult
         - finalStandings
@@ -575,9 +583,10 @@ components:
           $ref: '#/components/schemas/GameState'
         hasAnswered:
           type: boolean
-        selectedAnswer:
-          type: string
-          nullable: true
+        selectedAnswers:
+          type: array
+          items:
+            type: string
         currentQuestion:
           nullable: true
           allOf:
@@ -595,6 +604,8 @@ components:
       type: object
       required: [text, answers, deadline]
       properties:
+        multiple:
+          type: boolean
         text:
           type: string
         answers:
@@ -616,10 +627,12 @@ components:
 
     PlayerQuestionResult:
       type: object
-      required: [correctAnswer, leaderboard]
+      required: [correctAnswers, leaderboard]
       properties:
-        correctAnswer:
-          type: string
+        correctAnswers:
+          type: array
+          items:
+            type: string
         leaderboard:
           type: array
           items:

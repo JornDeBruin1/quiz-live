@@ -99,7 +99,7 @@ public class GameController implements GamesApi {
         boolean success = gameService.submitAnswer(
             code,
             answerRequest.getPlayerToken(),
-            answerRequest.getAnswer()
+            answerRequest.getAnswers()
         );
 
         if (!success) {

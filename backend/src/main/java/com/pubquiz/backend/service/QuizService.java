@@ -54,6 +54,13 @@ public class QuizService {
     public Question addQuestion(String quizId, String hostId, String text,
                                 List<String> answers, String correctAnswer,
                                 String mediaType, String mediaUrl) {
+        return addQuestion(quizId, hostId, text, answers, List.of(correctAnswer), mediaType, mediaUrl);
+    }
+
+    @Transactional
+    public Question addQuestion(String quizId, String hostId, String text,
+                                List<String> answers, List<String> correctAnswers,
+                                String mediaType, String mediaUrl) {
         Quiz quiz = quizRepository.findById(quizId).orElse(null);
 
         if (quiz == null) {
@@ -62,7 +69,8 @@ public class QuizService {
         if (!quiz.isOwnedBy(hostId)) {
             throw new ForbiddenException();
         }
-        if (!answers.contains(correctAnswer)) {
+        if (correctAnswers.isEmpty() || !answers.containsAll(correctAnswers)
+                || correctAnswers.stream().distinct().count() != correctAnswers.size()) {
             throw new InvalidQuestionException();
         }
         // Type en bestand horen bij elkaar: allebei ingevuld of allebei leeg
@@ -70,7 +78,8 @@ public class QuizService {
             throw new InvalidQuestionException();
         }
 
-        Question question = new Question(UUID.randomUUID().toString(), text, answers, correctAnswer);
+        Question question = new Question(UUID.randomUUID().toString(), text, answers, correctAnswers.get(0));
+        question.setCorrectAnswers(correctAnswers);
         question.setMedia(mediaType, mediaUrl);
         quiz.addQuestion(question);
         quizRepository.save(quiz);

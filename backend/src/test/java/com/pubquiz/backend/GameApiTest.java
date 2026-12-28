@@ -11,6 +11,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -157,11 +158,11 @@ class GameApiTest {
 
         assertThat(JsonPath.<String>read(activeSnapshot, "$.gameState"))
                 .isEqualTo("QUESTION_ACTIVE");
-        assertThat(activeSnapshot).doesNotContain("\"correctAnswer\"");
+        assertThat(activeSnapshot).doesNotContain("\"correctAnswers\"");
 
         String answer = JsonPath.read(activeSnapshot, "$.currentQuestion.answers[0]");
         String answerRequest = objectMapper.writeValueAsString(
-                Map.of("playerToken", playerToken, "answer", answer));
+                Map.of("playerToken", playerToken, "answers", List.of(answer)));
 
         mockMvc.perform(post("/api/games/{code}/answer", code)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -177,7 +178,7 @@ class GameApiTest {
                 .getContentAsString();
 
         assertThat(JsonPath.<Boolean>read(answeredSnapshot, "$.hasAnswered")).isTrue();
-        assertThat(JsonPath.<String>read(answeredSnapshot, "$.selectedAnswer"))
+        assertThat(JsonPath.<String>read(answeredSnapshot, "$.selectedAnswers[0]"))
                 .isEqualTo(answer);
         assertThat(JsonPath.<String>read(answeredSnapshot, "$.gameState"))
                 .isEqualTo("QUESTION_ENDED");
@@ -194,9 +195,9 @@ class GameApiTest {
                 .getResponse()
                 .getContentAsString();
 
-        assertThat(JsonPath.<String>read(resultsSnapshot, "$.questionResult.correctAnswer"))
+        assertThat(JsonPath.<String>read(resultsSnapshot, "$.questionResult.correctAnswers[0]"))
                 .isNotBlank();
-        assertThat(JsonPath.<String>read(resultsSnapshot, "$.selectedAnswer"))
+        assertThat(JsonPath.<String>read(resultsSnapshot, "$.selectedAnswers[0]"))
                 .isEqualTo(answer);
         assertThat(resultsSnapshot).doesNotContain(playerToken);
     }

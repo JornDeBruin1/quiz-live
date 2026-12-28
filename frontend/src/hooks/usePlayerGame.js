@@ -6,7 +6,7 @@ import { ApiError } from "../api/client";
 
 function usePlayerGame(gameCode, playerToken, onInvalidSession) {
   const [currentQuestion, setCurrentQuestion] = useState(null);
-  const [selectedAnswer, setSelectedAnswer] = useState(null);
+  const [selectedAnswers, setSelectedAnswers] = useState([]);
   const [questionResult, setQuestionResult] = useState(null);
   const [gameFinished, setGameFinished] = useState(false);
   const [answerFailed, setAnswerFailed] = useState(false);
@@ -20,7 +20,7 @@ function usePlayerGame(gameCode, playerToken, onInvalidSession) {
   const recoveryIdRef = useRef(0);
   const applySnapshot = useCallback((snapshot) => {
   setCurrentQuestion(snapshot.currentQuestion);
-  setSelectedAnswer(snapshot.selectedAnswer);
+  setSelectedAnswers(snapshot.selectedAnswers);
   setHasAnswered(snapshot.hasAnswered);
   setQuestionResult(snapshot.questionResult);
   setGameFinished(snapshot.gameState === "GAME_FINISHED");
@@ -32,7 +32,7 @@ function usePlayerGame(gameCode, playerToken, onInvalidSession) {
 const applyEvent = useCallback((event) => {
   if (event.type === "QUESTION_STARTED") {
     setCurrentQuestion(event.payload);
-    setSelectedAnswer(null);
+    setSelectedAnswers([]);
     setHasAnswered(false);
     setQuestionResult(null);
     setAnsweringClosed(false);
@@ -98,14 +98,14 @@ const restoreSession = useCallback(async () => {
 
 const socketConnected = useGameSocket(gameCode, handleGameEvent, restoreSession);
 
-  async function handleAnswer(answer) {
+  async function handleAnswer(answers) {
   if (!readyRef.current || hasAnswered || questionResult || answeringClosed) return;
 
-  setSelectedAnswer(answer);
+  setSelectedAnswers(answers);
   setHasAnswered(true);
 
     try {
-      await submitAnswer(gameCode, playerToken, answer);
+      await submitAnswer(gameCode, playerToken, answers);
     } catch (error) {
       // De server weigert bijvoorbeeld een antwoord na de deadline,
       // of de verbinding is weg. Zo weet de speler dat het niet telde.
@@ -116,7 +116,7 @@ const socketConnected = useGameSocket(gameCode, handleGameEvent, restoreSession)
 
   return {
     currentQuestion,
-    selectedAnswer,
+    selectedAnswers,
     questionResult,
     gameFinished,
     answerFailed,

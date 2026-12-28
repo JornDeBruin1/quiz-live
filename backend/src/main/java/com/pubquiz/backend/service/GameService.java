@@ -125,7 +125,8 @@ public class GameService {
                 question.getAnswers(),
                 game.getQuestionDeadline(),
                 question.getMediaType(),
-                question.getMediaUrl()
+                question.getMediaUrl(),
+                question.getCorrectAnswers().size() > 1
         );
         broadcast(gameCode, "QUESTION_STARTED", safeQuestion);
 
@@ -169,7 +170,7 @@ public class GameService {
 
         Question question = getQuestionAt(game, game.getCurrentQuestionIndex());
         QuestionResult result = new QuestionResult(
-                question.getCorrectAnswer(),
+                question.getCorrectAnswers(),
                 game.getPlayers()
         );
         broadcast(gameCode, "QUESTION_ENDED", result);
@@ -179,6 +180,11 @@ public class GameService {
 
     @Transactional
     public boolean submitAnswer(String gameCode, String playerToken, String answer) {
+        return submitAnswer(gameCode, playerToken, List.of(answer));
+    }
+
+    @Transactional
+    public boolean submitAnswer(String gameCode, String playerToken, List<String> answers) {
         Game game = gameRepository.findForUpdate(gameCode).orElse(null);
 
         if (game == null || !game.getGameState().equals("QUESTION_ACTIVE")) {
@@ -196,21 +202,26 @@ public class GameService {
 
         Question currentQuestion = getQuestionAt(game, game.getCurrentQuestionIndex());
         if (currentQuestion == null
-                || answer == null
-                || answer.isBlank()
-                || answer.length() > 255
-                || !currentQuestion.getAnswers().contains(answer)) {
+                || answers == null
+                || answers.isEmpty()
+                || answers.stream().distinct().count() != answers.size()
+                || !currentQuestion.getAnswers().containsAll(answers)
+                || (currentQuestion.getCorrectAnswers().size() == 1 && answers.size() > 1)) {
             return false;
         }
 
         game.markPlayerAnswered(playerToken);
-        player.recordAnswer(answer);
+        player.recordAnswers(answers);
 
-        boolean isCorrect = currentQuestion.getCorrectAnswer().equals(answer);
+        // Punten: (goed aangevinkt - fout aangevinkt) / aantal juiste, nooit onder 0
+        List<String> correct = currentQuestion.getCorrectAnswers();
+        long right = answers.stream().filter(correct::contains).count();
+        long wrong = answers.size() - right;
+        int points = (int) (MAX_POINTS * Math.max(0, right - wrong) / correct.size());
 
-        if (isCorrect) {
+        if (points > 0) {
             long elapsedMs = System.currentTimeMillis() - game.getQuestionStartTime();
-            player.addScore(MAX_POINTS);
+            player.addScore(points);
             player.addAnswerTime(elapsedMs);
         }
 
@@ -284,9 +295,9 @@ public class GameService {
     }
 
     private record QuestionForClient(String text, List<String> answers, long deadline,
-                                    String mediaType, String mediaUrl) {
+                                    String mediaType, String mediaUrl, boolean multiple) {
     }
 
-    private record QuestionResult(String correctAnswer, List<Player> leaderboard) {
+    private record QuestionResult(List<String> correctAnswers, List<Player> leaderboard) {
     }
 }

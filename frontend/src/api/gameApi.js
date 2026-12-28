@@ -38,10 +38,10 @@ export function startNextQuestion(gameCode) {
   return request(`/games/${gameCode}/next-question`, { method: "POST" });
 }
 
-export function submitAnswer(gameCode, playerToken, answer) {
+export function submitAnswer(gameCode, playerToken, answers) {
   return request(`/games/${gameCode}/answer`, {
     method: "POST",
-    body: { playerToken, answer },
+    body: { playerToken, answers },
   });
 }
 

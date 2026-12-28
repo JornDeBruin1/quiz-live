@@ -12,7 +12,7 @@ function QuizEditorPage() {
     questions,
     updateQuestionText,
     updateAnswer,
-    updateCorrectAnswer,
+    toggleCorrect,
     updateFile,
     addNewQuestion,
     removeQuestion,
@@ -59,7 +59,7 @@ function QuizEditorPage() {
             canRemove={questions.length > 1}
             onTextChange={(text) => updateQuestionText(qIndex, text)}
             onAnswerChange={(aIndex, text) => updateAnswer(qIndex, aIndex, text)}
-            onCorrectAnswerChange={(answer) => updateCorrectAnswer(qIndex, answer)}
+            onToggleCorrect={(aIndex) => toggleCorrect(qIndex, aIndex)}
             onFileChange={(file) => updateFile(qIndex, file)}
             onRemove={() => removeQuestion(qIndex)}
           />

@@ -8,7 +8,7 @@ const MAX_FILE_BYTES = 50 * 1024 * 1024;
 let nextId = 0;
 
 function emptyQuestion() {
-  return { id: nextId++, file: null, text: "", answers: ["", "", "", ""], correctAnswer: "" };
+  return { id: nextId++, file: null, text: "", answers: ["", "", "", ""], correct: [] };
 }
 
 // Formulierstate en opslaan van de quiz-editor. De pagina toont alleen.
@@ -35,10 +35,17 @@ function useQuizEditor() {
     );
   }
 
-  function updateCorrectAnswer(questionIndex, value) {
+  function toggleCorrect(questionIndex, answerIndex) {
     setQuestions((prev) =>
       prev.map((q, i) =>
-        i === questionIndex ? { ...q, correctAnswer: value } : q
+        i !== questionIndex
+          ? q
+          : {
+              ...q,
+              correct: q.correct.includes(answerIndex)
+                ? q.correct.filter((c) => c !== answerIndex)
+                : [...q.correct, answerIndex],
+            }
       )
     );
   }
@@ -63,7 +70,8 @@ function useQuizEditor() {
       file: q.file,
       text: q.text.trim(),
       answers: q.answers.map((a) => a.trim()).filter((a) => a !== ""),
-      correctAnswer: q.correctAnswer.trim(),
+      // correct bevat de nummers van de aangevinkte velden
+      correctAnswers: q.correct.map((i) => q.answers[i].trim()).filter((a) => a !== ""),
     }));
   }
 
@@ -90,11 +98,8 @@ function useQuizEditor() {
       if (new Set(q.answers).size !== q.answers.length) {
         return `Vraag ${n} heeft twee keer hetzelfde antwoord.`;
       }
-      if (q.correctAnswer === "") {
-        return `Kies bij vraag ${n} het juiste antwoord.`;
-      }
-      if (!q.answers.includes(q.correctAnswer)) {
-        return `Het juiste antwoord van vraag ${n} komt niet meer voor bij de antwoorden. Kies het opnieuw.`;
+      if (q.correctAnswers.length === 0) {
+        return `Vink bij vraag ${n} minstens een juist antwoord aan.`;
       }
     }
 
@@ -124,7 +129,7 @@ function useQuizEditor() {
     questions,
     updateQuestionText,
     updateAnswer,
-    updateCorrectAnswer,
+    toggleCorrect,
     updateFile,
     addNewQuestion,
     removeQuestion,

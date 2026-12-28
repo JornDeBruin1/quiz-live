@@ -6,6 +6,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.UUID;
+import java.util.List;
+import jakarta.persistence.Column;
 
 @Entity
 public class Player {
@@ -56,18 +58,20 @@ public class Player {
         return token;
     }
 
-    private String lastSubmittedAnswer;
+    // Een antwoord per regel
+    @Column(length = 2000)
+    private String submittedAnswers;
 
     @JsonIgnore
-    public String getLastSubmittedAnswer() {
-        return lastSubmittedAnswer;
+    public List<String> getSubmittedAnswers() {
+        return submittedAnswers == null ? List.of() : List.of(submittedAnswers.split("\n"));
     }
 
-    public void recordAnswer(String answer) {
-        this.lastSubmittedAnswer = answer;
+    public void recordAnswers(List<String> answers) {
+        this.submittedAnswers = String.join("\n", answers);
     }
 
-    public void clearLastSubmittedAnswer() {
-        this.lastSubmittedAnswer = null;
+    public void clearSubmittedAnswers() {
+        this.submittedAnswers = null;
     }
 }

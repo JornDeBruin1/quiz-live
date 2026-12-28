@@ -46,11 +46,12 @@ public class GameMapper {
                 .answers(question.getAnswers())
                 .deadline(game.getQuestionDeadline())
                 .mediaType(question.getMediaType())
-                .mediaUrl(question.getMediaUrl()));
+                .mediaUrl(question.getMediaUrl())
+                .multiple(question.getCorrectAnswers().size() > 1));
 
         if ("RESULTS_SHOWN".equals(game.getGameState())) {
             response.questionResult(new PlayerQuestionResult()
-                    .correctAnswer(question.getCorrectAnswer())
+                    .correctAnswers(question.getCorrectAnswers())
                     .leaderboard(game.getPlayers().stream()
                             .map(this::toPlayerResponse)
                             .toList()));
@@ -84,13 +85,14 @@ public class GameMapper {
                     .answers(session.currentQuestion().getAnswers())
                     .deadline(game.getQuestionDeadline())
                     .mediaType(session.currentQuestion().getMediaType())
-                    .mediaUrl(session.currentQuestion().getMediaUrl());
+                    .mediaUrl(session.currentQuestion().getMediaUrl())
+                    .multiple(session.currentQuestion().getCorrectAnswers().size() > 1);
         }
 
         PlayerQuestionResult questionResult = null;
         if ("RESULTS_SHOWN".equals(state) && session.currentQuestion() != null) {
             questionResult = new PlayerQuestionResult()
-                    .correctAnswer(session.currentQuestion().getCorrectAnswer())
+                    .correctAnswers(session.currentQuestion().getCorrectAnswers())
                     .leaderboard(game.getPlayers().stream()
                             .map(this::toPlayerResponse)
                             .toList());
@@ -104,7 +106,7 @@ public class GameMapper {
                 .playerName(player.getName())
                 .gameState(GameState.fromValue(state))
                 .hasAnswered(game.hasPlayerAnswered(player.getToken()))
-                .selectedAnswer(player.getLastSubmittedAnswer())
+                .selectedAnswers(player.getSubmittedAnswers())
                 .currentQuestion(questionSnapshot)
                 .questionResult(questionResult)
                 .finalStandings(finalStandings);

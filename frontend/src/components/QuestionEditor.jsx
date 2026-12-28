@@ -4,7 +4,7 @@ function QuestionEditor({
   canRemove,
   onTextChange,
   onAnswerChange,
-  onCorrectAnswerChange,
+  onToggleCorrect,
   onFileChange,
   onRemove,
 }) {
@@ -27,30 +27,23 @@ function QuestionEditor({
         />
       </label>
 
+      <p>Vink de juiste antwoorden aan</p>
       {question.answers.map((answer, aIndex) => (
-        <input
-          key={aIndex}
-          type="text"
-          placeholder={`Antwoord ${aIndex + 1}`}
-          value={answer}
-          onChange={(e) => onAnswerChange(aIndex, e.target.value)}
-        />
+        <div key={aIndex} className="answer-row">
+          <input
+            type="checkbox"
+            aria-label={`Antwoord ${aIndex + 1} is juist`}
+            checked={question.correct.includes(aIndex)}
+            onChange={() => onToggleCorrect(aIndex)}
+          />
+          <input
+            type="text"
+            placeholder={`Antwoord ${aIndex + 1}`}
+            value={answer}
+            onChange={(e) => onAnswerChange(aIndex, e.target.value)}
+          />
+        </div>
       ))}
-
-      <select
-        value={question.correctAnswer}
-        onChange={(e) => onCorrectAnswerChange(e.target.value)}
-      >
-        <option value="">Kies het juiste antwoord</option>
-        {question.answers.map(
-          (answer, aIndex) =>
-            answer && (
-              <option key={aIndex} value={answer}>
-                {answer}
-              </option>
-            )
-        )}
-      </select>
 
       {canRemove && <button onClick={onRemove}>Verwijder vraag</button>}
     </div>

@@ -4,7 +4,7 @@ function ResultView({ questionResult }) {
   return (
     <div className="screen-page">
       <h2>Correct antwoord:</h2>
-      <p className="correct-answer">{questionResult.correctAnswer}</p>
+      <p className="correct-answer">{questionResult.correctAnswers.join(", ")}</p>
       <h3>Stand:</h3>
       <ol className="leaderboard">
         {sortStandings(questionResult.leaderboard).map((player) => (

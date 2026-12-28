@@ -7,7 +7,7 @@ import PlayerQuestionView from "../components/PlayerQuestionView";
 function PlayerGame({ gameCode, playerName, playerToken, onInvalidSession }) {
   const {
     currentQuestion,
-    selectedAnswer,
+    selectedAnswers,
     questionResult,
     gameFinished,
     answerFailed,
@@ -43,7 +43,7 @@ function PlayerGame({ gameCode, playerName, playerToken, onInvalidSession }) {
     return (
       <PlayerResultView
         questionResult={questionResult}
-        selectedAnswer={selectedAnswer}
+        selectedAnswers={selectedAnswers}
         playerName={playerName}
       />
     );
@@ -78,6 +78,7 @@ function PlayerGame({ gameCode, playerName, playerToken, onInvalidSession }) {
 
   return (
     <PlayerQuestionView
+        key={currentQuestion.text}
       currentQuestion={currentQuestion}
       onAnswer={handleAnswer}
     />

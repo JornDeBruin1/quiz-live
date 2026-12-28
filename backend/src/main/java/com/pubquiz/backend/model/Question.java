@@ -45,6 +45,23 @@ public class Question {
         return answers;
     }
 
+    // Extra juiste antwoorden naast het eerste; bestaande vragen hebben er geen
+    @ElementCollection(fetch = FetchType.EAGER)
+    private java.util.Set<String> extraCorrectAnswers = new java.util.LinkedHashSet<>();
+
+    public List<String> getCorrectAnswers() {
+        List<String> all = new java.util.ArrayList<>();
+        all.add(correctAnswer);
+        all.addAll(extraCorrectAnswers);
+        return all;
+    }
+
+    public void setCorrectAnswers(List<String> correct) {
+        correctAnswer = correct.get(0);
+        extraCorrectAnswers.clear();
+        extraCorrectAnswers.addAll(correct.subList(1, correct.size()));
+    }
+
     public String getCorrectAnswer() {
         return correctAnswer;
     }

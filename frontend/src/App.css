@@ -407,3 +407,17 @@ button.secondary {
   max-width: 100%;
   max-height: 40vh;
 }
+.answer-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.answer-row input[type="checkbox"] {
+  width: auto;
+  flex: none;
+}
+
+.answer-option.selected {
+  outline: 3px solid currentColor;
+}

@@ -1,12 +1,18 @@
-function PlayerResultView({ questionResult, selectedAnswer, playerName }) {
-  const answered = Boolean(selectedAnswer);
-  const wasCorrect = answered && selectedAnswer === questionResult.correctAnswer;
+function PlayerResultView({ questionResult, selectedAnswers, playerName }) {
+  const { correctAnswers } = questionResult;
+  const answered = selectedAnswers.length > 0;
+  const right = selectedAnswers.filter((a) => correctAnswers.includes(a)).length;
+  const wrong = selectedAnswers.length - right;
+  const wasCorrect = right === correctAnswers.length && wrong === 0;
   const me = questionResult.leaderboard.find((p) => p.name === playerName);
 
   let bannerText = "Fout!";
   let bannerClass = "incorrect";
   if (wasCorrect) {
     bannerText = "Goed!";
+    bannerClass = "correct";
+  } else if (right > wrong) {
+    bannerText = "Deels goed!";
     bannerClass = "correct";
   } else if (!answered) {
     bannerText = "Geen antwoord";
@@ -18,7 +24,7 @@ function PlayerResultView({ questionResult, selectedAnswer, playerName }) {
       <p className={`result-banner ${bannerClass}`} role="status">
         {bannerText}
       </p>
-      <p>Correct antwoord: <strong>{questionResult.correctAnswer}</strong></p>
+      <p>Correct antwoord: <strong>{correctAnswers.join(", ")}</strong></p>
       {me && <p>Jouw totaalscore: <strong>{me.score} punten</strong></p>}
       <p className="muted">Wachten op de volgende vraag...</p>
     </div>

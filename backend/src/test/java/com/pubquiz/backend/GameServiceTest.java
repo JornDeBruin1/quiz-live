@@ -389,6 +389,21 @@ class GameServiceTest {
     }
 
     @Test
+    void submitAnswer_oneOfTwoCorrect_scoresHalf() {
+        Quiz quiz = new Quiz("quiz-1", "Testquiz", HOST_ID);
+        Question question = new Question("q1", "Vraag?", List.of("a", "b", "c"), "a");
+        question.setCorrectAnswers(List.of("a", "b"));
+        quiz.addQuestion(question);
+        when(quizService.getQuiz("quiz-1")).thenReturn(quiz);
+        Game game = activeGame();
+        when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
+
+        gameService.submitAnswer(GAME_CODE, game.findPlayer("anna").getToken(), "a");
+
+        assertThat(game.findPlayer("anna").getScore()).isEqualTo(500);
+    }
+
+    @Test
     void closeAnswers_whileQuestionActive_endsQuestion() {
         Game game = activeGame();
         when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));

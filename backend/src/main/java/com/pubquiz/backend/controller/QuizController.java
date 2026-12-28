@@ -59,7 +59,7 @@ public ResponseEntity<QuestionResponse> addQuestion(String id, AddQuestionReques
             currentHost.id(),
             addQuestionRequest.getText(),
             addQuestionRequest.getAnswers(),
-            addQuestionRequest.getCorrectAnswer(),
+            addQuestionRequest.getCorrectAnswers(),
             addQuestionRequest.getMediaType(),
             addQuestionRequest.getMediaUrl());
 
