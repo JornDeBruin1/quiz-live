@@ -396,13 +396,12 @@ button.secondary {
   border-radius: var(--radius);
 }
 
-/* "Spel starten" rechts in de kaart, met een goede tikgrootte */
-.quiz-list li > a:last-child {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap-min);
-  margin-left: auto;
-}
+/* Titel links, acties rechts; op smalle schermen komen de acties eronder */
+.quiz-list li { justify-content: space-between; }
+.quiz-info { display: flex; flex: 1 1 10rem; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.quiz-info span { opacity: 0.7; }
+.quiz-actions { display: flex; flex: 0 0 auto; gap: var(--space-2); margin-left: auto; }
+.quiz-actions > * { box-sizing: border-box; min-height: var(--tap-min); margin: 0; padding: var(--space-2) var(--space-4); font-size: 1rem; white-space: nowrap; }
 .question-media {
   max-width: 100%;
   max-height: 40vh;
@@ -539,4 +538,35 @@ button, .leaderboard li, .answer-option, .answer-list li { box-shadow: none !imp
   color: var(--color-text);
   background: var(--color-surface);
   border: 2px solid var(--color-border);
+}
+
+/* Rustige tweede keuze onder het meedoen-formulier */
+.back-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-min);
+  margin-top: var(--space-4);
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+  border: 2px solid var(--color-border);
+  border-radius: 999px;
+}
+.back-link:hover { background: var(--color-surface); }
+
+/* Hover: alleen met een muis, op telefoons blijft een knop anders "hangen" */
+button, .button-link, .back-link, .app-header nav a, .quiz-list li {
+  transition: transform 0.15s, filter 0.15s, border-color 0.15s, background-color 0.15s;
+}
+@media (hover: hover) {
+  button:not(:disabled):hover, .button-link:hover { filter: brightness(1.15); transform: translateY(-2px); }
+  button.secondary:not(:disabled):hover, .back-link:hover, .app-header nav a:hover, .quiz-list li:hover {
+    border-color: var(--color-accent);
+  }
+  .back-link:hover { transform: translateY(-2px); }
+}
+button:not(:disabled):active, .button-link:active, .back-link:active { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  button, .button-link, .back-link { transition: none; transform: none !important; }
 }

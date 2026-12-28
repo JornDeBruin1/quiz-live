@@ -19,6 +19,7 @@ public class QuizMapper {
     public QuestionResponse toQuestionResponse(Question question) {
         return new QuestionResponse()
                 .id(question.getId())
+                .order(question.isOrder())
                 .text(question.getText())
                 .answers(question.getAnswers())
                 .correctAnswers(question.getCorrectAnswers())

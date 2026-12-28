@@ -439,6 +439,8 @@ components:
       type: object
       required: [id, text, answers, correctAnswers]
       properties:
+        order:
+          type: boolean
         id:
           type: string
         text:

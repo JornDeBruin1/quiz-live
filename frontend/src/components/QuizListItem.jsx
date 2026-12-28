@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { exportQuiz } from "../api/quizFile";
 
 export default function QuizListItem({ quiz }) {
   const title = quiz.title?.trim() || "(zonder titel)";
@@ -6,8 +7,14 @@ export default function QuizListItem({ quiz }) {
 
   return (
     <li>
-      <strong>{title}</strong> · {count} {count === 1 ? "vraag" : "vragen"}{" "}
-      <Link to={`/host?quizId=${quiz.id}`}>Spel starten</Link>
+      <div className="quiz-info">
+        <strong>{title}</strong>
+        <span>{count} {count === 1 ? "vraag" : "vragen"}</span>
+      </div>
+      <div className="quiz-actions">
+        <button type="button" className="secondary" onClick={() => exportQuiz(quiz).catch(() => window.alert("Exporteren mislukt: een mediabestand kon niet worden opgehaald."))}>Exporteren</button>
+        <Link to={`/host?quizId=${quiz.id}`} className="button-link">Spel starten</Link>
+      </div>
     </li>
   );
 }

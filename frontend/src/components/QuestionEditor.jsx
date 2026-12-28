@@ -28,6 +28,8 @@ function QuestionEditor({
           onChange={(e) => onFileChange(e.target.files[0] ?? null)}
         />
       </label>
+      {question.file && <p>Gekozen bestand: {question.file.name}</p>}
+      {question.mediaUrl && !question.file && <p>Media uit import blijft behouden.</p>}
       <button type="button" className="secondary" onClick={onTrueFalse}>
         Waar / niet waar
       </button>

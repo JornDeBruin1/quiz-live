@@ -1,6 +1,6 @@
 import { rankPlayers } from "../utils/standings";
 
-function PlayerFinishedView({ playerName, standings }) {
+function PlayerFinishedView({ playerName, standings, onLeave }) {
   const ranked = rankPlayers(standings ?? []);
   const top3 = ranked.filter((p) => p.rank <= 3);
   const me = ranked.find((p) => p.name === playerName);
@@ -20,6 +20,7 @@ function PlayerFinishedView({ playerName, standings }) {
         <p>Jij: <strong>{me.rank}e plek</strong>, {me.score} punten</p>
       )}
       <p className="muted">Bedankt voor het meespelen, {playerName}!</p>
+      <button type="button" onClick={onLeave}>Nieuw spel</button>
     </div>
   );
 }

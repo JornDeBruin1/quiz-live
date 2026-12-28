@@ -33,5 +33,8 @@ public class WebConfig implements WebMvcConfigurer {
                 .allowedOriginPatterns(allowedOrigins)
                 .allowedHeaders("*")
                 .allowedMethods("GET", "POST", "PUT", "DELETE");
+        registry.addMapping("/media/**")
+                .allowedOriginPatterns(allowedOrigins)
+                .allowedMethods("GET");
     }
 }

@@ -1,10 +1,12 @@
+import { useEffect } from "react";
+import { clearPlayerSession } from "../api/playerSession";
 import usePlayerGame from "../hooks/usePlayerGame";
 import PlayerFinishedView from "../components/PlayerFinishedView";
 import PlayerResultView from "../components/PlayerResultView";
 import PlayerAnsweredView from "../components/PlayerAnsweredView";
 import PlayerQuestionView from "../components/PlayerQuestionView";
 
-function PlayerGame({ gameCode, playerName, playerToken, onInvalidSession }) {
+function PlayerGame({ gameCode, playerName, playerToken, onInvalidSession, onLeave }) {
   const {
     currentQuestion,
     selectedAnswers,
@@ -19,6 +21,11 @@ function PlayerGame({ gameCode, playerName, playerToken, onInvalidSession }) {
     retryRecovery,
     handleAnswer,
   } = usePlayerGame(gameCode, playerToken, onInvalidSession);
+
+  // Na afloop niet meer bewaren: verversen geeft dan weer het meedoen-scherm
+  useEffect(() => {
+    if (gameFinished) clearPlayerSession();
+  }, [gameFinished]);
 
   if (restoring) {
     return <p role="status">Spelsessie herstellen...</p>;
@@ -35,7 +42,7 @@ function PlayerGame({ gameCode, playerName, playerToken, onInvalidSession }) {
 
   if (gameFinished) {
     return (
-      <PlayerFinishedView playerName={playerName} standings={finalStandings} />
+      <PlayerFinishedView playerName={playerName} standings={finalStandings} onLeave={onLeave} />
     );
   }
 

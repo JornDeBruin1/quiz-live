@@ -76,6 +76,26 @@ function useQuizEditor() {
     );
   }
 
+  // Vervangt het formulier door de inhoud van een exportbestand
+  function loadQuiz(quiz) {
+    setTitle(quiz.title);
+    setQuestions(quiz.questions.map((q) => {
+      const answers = [...q.answers];
+      const isTrueFalse = answers.join() === "Waar,Niet waar";
+      while (!isTrueFalse && answers.length < 4) answers.push("");
+      return {
+        ...emptyQuestion(),
+        text: q.text,
+        file: q.file ?? null,
+        answers,
+        order: q.order === true,
+        correct: q.order ? [] : q.correctAnswers.map((a) => answers.indexOf(a)).filter((i) => i >= 0),
+        mediaType: q.mediaType ?? undefined,
+        mediaUrl: q.mediaUrl ?? undefined,
+      };
+    }));
+  }
+
   function addNewQuestion() {
     setQuestions((prev) => [...prev, emptyQuestion()]);
   }
@@ -88,6 +108,8 @@ function useQuizEditor() {
   function cleanQuestions() {
     return questions.map((q) => ({
       file: q.file,
+      mediaType: q.mediaType,
+      mediaUrl: q.mediaUrl,
       text: q.text.trim(),
       answers: q.answers.map((a) => a.trim()).filter((a) => a !== ""),
       order: q.order,
@@ -133,6 +155,7 @@ function useQuizEditor() {
     const prepared = [];
     for (const { file, ...question } of cleanQuestions()) {
       const media = file ? await uploadMedia(file) : {};
+      // Zonder nieuw bestand blijft de media uit een import staan
       prepared.push({ ...question, ...media });
     }
 
@@ -159,6 +182,7 @@ function useQuizEditor() {
     updateOrder,
     save,
     makeTrueFalse,
+    loadQuiz,
   };
 
 }

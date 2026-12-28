@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { Link } from "react-router-dom";
 import JoinScreen from "../JoinScreen";
 import PlayerGame from "./PlayerGame";
 import {
@@ -38,6 +39,13 @@ function PlayerPage() {
     setNotice("Je vorige spelsessie is verlopen. Doe opnieuw mee.");
   }, []);
 
+  function handleLeave() {
+    clearPlayerSession();
+    // Anders vult het meedoen-scherm de oude spelcode weer in
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+    setSession(null);
+  }
+
   return (
     <div className="player-page">
       {notice && <p role="status">{notice}</p>}
@@ -47,9 +55,14 @@ function PlayerPage() {
           playerName={session.player.name}
           playerToken={session.player.token}
           onInvalidSession={handleInvalidSession}
+          onLeave={handleLeave}
         />
       ) : (
-        <JoinScreen onJoined={handleJoined} />
+        <>
+          <JoinScreen onJoined={handleJoined} />
+          {/* Alleen vóór het meedoen: tijdens een spel tik je jezelf er zo niet uit */}
+          <Link to="/" className="back-link">← Terug naar start</Link>
+        </>
       )}
     </div>
   );
