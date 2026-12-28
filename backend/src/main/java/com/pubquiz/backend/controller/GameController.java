@@ -59,6 +59,13 @@ public class GameController implements GamesApi {
         return ResponseEntity.ok(gameMapper.toJoinPlayerResponse(player));
     }
 
+    @Override
+    public ResponseEntity<Void> removePlayer(String code, String name) {
+        return gameService.removePlayer(code, name, currentHost.id())
+                ? ResponseEntity.ok().build()
+                : ResponseEntity.notFound().build();
+    }
+
     // De host roept dit aan om de volgende vraag te starten
     @Override
     public ResponseEntity<Void> startNextQuestion(String code) {

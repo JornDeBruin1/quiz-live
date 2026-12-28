@@ -5,7 +5,7 @@ import ScreenPage from "./pages/ScreenPage";
 import PlayerPage from "./pages/PlayerPage";
 import QuizEditorPage from "./pages/QuizEditorPage";
 import Login from "./pages/Login";
-import Register from "./pages/register";
+import Register from "./pages/Register";
 import ProtectedRoute from "./components/ProtectedRoute";
 import MyQuizzesPage from "./pages/MyQuizzesPage";
 import AppHeader from "./components/AppHeader"; 

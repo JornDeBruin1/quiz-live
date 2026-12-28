@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import ConnectionStatus from "../components/ConnectionStatus";
 import { clearPlayerSession } from "../api/playerSession";
 import usePlayerGame from "../hooks/usePlayerGame";
 import PlayerFinishedView from "../components/PlayerFinishedView";
@@ -20,6 +21,8 @@ function PlayerGame({ gameCode, playerName, playerToken, onInvalidSession, onLea
     restoreError,
     retryRecovery,
     handleAnswer,
+    socketConnected,
+    categoryIntro,
   } = usePlayerGame(gameCode, playerToken, onInvalidSession);
 
   // Na afloop niet meer bewaren: verversen geeft dan weer het meedoen-scherm
@@ -40,9 +43,26 @@ function PlayerGame({ gameCode, playerName, playerToken, onInvalidSession, onLea
     );
   }
 
+  return (
+    <>
+      <ConnectionStatus connected={socketConnected} />
+      {view()}
+    </>
+  );
+
+  function view() {
   if (gameFinished) {
     return (
       <PlayerFinishedView playerName={playerName} standings={finalStandings} onLeave={onLeave} />
+    );
+  }
+
+  if (categoryIntro) {
+    return (
+      <div className="player-game">
+        <p className="muted">Volgende ronde</p>
+        <h1>{categoryIntro.category}</h1>
+      </div>
     );
   }
 
@@ -91,6 +111,7 @@ function PlayerGame({ gameCode, playerName, playerToken, onInvalidSession, onLea
       onAnswer={handleAnswer}
     />
   );
+  }
 }
 
 export default PlayerGame;

@@ -58,3 +58,7 @@ export function getPlayerSession(gameCode, playerToken) {
     headers: { "X-Player-Token": playerToken },
   });
 }
+
+export function removePlayer(gameCode, name) {
+  return request(`/games/${gameCode}/players?name=${encodeURIComponent(name)}`, { method: "DELETE" });
+}

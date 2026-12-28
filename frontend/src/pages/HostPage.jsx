@@ -1,7 +1,7 @@
 import { useCallback, useState,  } from "react";
 import { useSearchParams } from "react-router-dom";
 import useGameSocket from "../useGameSocket";
-import { createGame, getGame, startNextQuestion, showResults, closeAnswers } from "../api/gameApi";
+import { createGame, getGame, startNextQuestion, removePlayer, showResults, closeAnswers } from "../api/gameApi";
 import { describeGameError } from "../api/GameErrors";
 import useHostQuiz from "../hooks/useHostQuiz";
 
@@ -18,12 +18,17 @@ function HostPage() {
   const { quiz, error: quizError, loading: quizLoading } = useHostQuiz(quizId);
   // "idle" | "active" | "closed" | "results"
   const [phase, setPhase] = useState("idle");
+  const [category, setCategory] = useState(null);
   const handleGameEvent = useCallback((event) => {
-    if (event.type === "PLAYER_JOINED" || event.type === "ANSWER_SUBMITTED") {
+    if (event.type === "PLAYER_JOINED" || event.type === "ANSWER_SUBMITTED" || event.type === "PLAYER_REMOVED") {
       setGame(event.payload);
     }
 
+    if (event.type === "CATEGORY_STARTED") setCategory(event.payload.category);
+    if (event.type === "GAME_FINISHED") setCategory(null);
+
     if (event.type === "QUESTION_STARTED") {
+      setCategory(null);
       setCurrentQuestion(event.payload);
       setPhase("active");
     }
@@ -134,6 +139,13 @@ function HostPage() {
         {game.players.map((player) => (
           <li key={player.name}>
             {player.name} — {player.score} punten
+            {(phase === "idle" || phase === "results") && (
+              <button type="button" className="secondary remove-player" disabled={busy}
+                onClick={() => window.confirm(`${player.name} verwijderen?`)
+                  && runAction(() => removePlayer(game.gameCode, player.name))}>
+                Verwijder
+              </button>
+            )}
           </li>
         ))}
       </ul>
@@ -145,6 +157,7 @@ function HostPage() {
         </div>
       )}
 
+      {category && <p role="status">Categorie "{category}" staat op het scherm.</p>}
       {phase === "active" && (
         <button onClick={handleCloseAnswers} disabled={busy}>
           Sluit antwoorden
@@ -157,7 +170,7 @@ function HostPage() {
       )}
       {(phase === "idle" || phase === "results") && (
         <button onClick={handleNextQuestion} disabled={busy}>
-          Volgende vraag
+          {category ? "Toon vraag" : "Volgende vraag"}
         </button>
       )}
       {phase === "finished" && <p>Quiz afgelopen.</p>}

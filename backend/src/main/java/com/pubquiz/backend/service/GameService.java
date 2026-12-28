@@ -118,6 +118,15 @@ public class GameService {
             return true;
         }
 
+        // Nieuwe categorie: eerst een tussenscherm, de volgende klik start de vraag
+        String category = question.getCategory();
+        if (category != null && !game.isIntroShown(nextIndex)
+                && (nextIndex == 0 || !category.equals(getQuestionAt(game, nextIndex - 1).getCategory()))) {
+            game.showIntro(nextIndex);
+            broadcast(gameCode, "CATEGORY_STARTED", new CategoryIntro(category, question.getCategoryImage()));
+            return true;
+        }
+
         game.startNextQuestion(QUESTION_DURATION_SECONDS);
 
         QuestionForClient safeQuestion = new QuestionForClient(
@@ -131,6 +140,30 @@ public class GameService {
         );
         broadcast(gameCode, "QUESTION_STARTED", safeQuestion);
 
+        return true;
+    }
+
+    // false als het spel of de speler niet bestaat
+    @Transactional
+    public boolean removePlayer(String gameCode, String name, String hostId) {
+        Game game = gameRepository.findForUpdate(gameCode).orElse(null);
+
+        if (game == null) {
+            return false;
+        }
+        if (!game.isOwnedBy(hostId)) {
+            throw new ForbiddenException();
+        }
+        if (!game.getGameState().equals("LOBBY") && !game.getGameState().equals("RESULTS_SHOWN")) {
+            throw new InvalidGameStateException();
+        }
+        Player player = game.findPlayer(name);
+        if (player == null) {
+            return false;
+        }
+
+        game.removePlayer(player);
+        broadcast(gameCode, "PLAYER_REMOVED", game);
         return true;
     }
 
@@ -304,6 +337,9 @@ public class GameService {
         } while (gameRepository.existsById(code));
 
         return code;
+    }
+
+    private record CategoryIntro(String category, String image) {
     }
 
     private record QuestionResult(List<String> correctAnswers, List<Player> leaderboard) {

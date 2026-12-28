@@ -21,12 +21,20 @@ export async function toFile({ name, data }) {
 }
 
 export async function exportQuiz({ title, questions }) {
+  const seen = new Set(); // categorie-afbeelding maar een keer insluiten
   const data = {
     version: 1,
     title,
-    questions: await Promise.all(questions.map(async ({ text, answers, correctAnswers, order, mediaType, mediaUrl }) =>
-      ({ text, answers, correctAnswers, order, mediaType, mediaUrl,
-        media: mediaUrl ? await readMedia(mediaUrl) : undefined }))),
+    questions: await Promise.all(questions.map(async (q) => {
+      const { text, answers, correctAnswers, order, mediaType, mediaUrl, category, categoryImage } = q;
+      const first = categoryImage && !seen.has(category);
+      if (first) seen.add(category);
+      return {
+        text, answers, correctAnswers, order, mediaType, mediaUrl, category, categoryImage,
+        media: mediaUrl ? await readMedia(mediaUrl) : undefined,
+        categoryMedia: first ? await readMedia(categoryImage) : undefined,
+      };
+    })),
   };
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
   const link = document.createElement("a");
@@ -50,6 +58,15 @@ export async function readQuizFile(file) {
       question.file = await toFile(media);
       delete question.mediaType;
       delete question.mediaUrl;
+    }
+  }
+  for (const question of data.questions) {
+    if (question.categoryMedia?.data?.startsWith("data:")) {
+      question.categoryFile = await toFile(question.categoryMedia);
+      // Ook de andere vragen van deze categorie verwijzen niet meer naar het oude pad
+      for (const other of data.questions) {
+        if (other.category === question.category) delete other.categoryImage;
+      }
     }
   }
   return data;

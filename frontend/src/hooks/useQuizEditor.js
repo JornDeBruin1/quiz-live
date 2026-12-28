@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { createQuiz, addQuestion, uploadMedia } from "../api/quizApi";
+import { useEffect, useState } from "react";
+import { createQuiz, getQuiz, updateQuiz, uploadMedia } from "../api/quizApi";
 
 // Zelfde grens als in application.properties
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
@@ -8,14 +8,43 @@ const MAX_FILE_BYTES = 50 * 1024 * 1024;
 let nextId = 0;
 
 function emptyQuestion() {
-  return { id: nextId++, file: null, text: "", answers: ["", "", "", ""], correct: [], order: false };
+  return { id: nextId++, file: null, text: "", answers: ["", "", "", ""], correct: [], order: false,
+    category: "", categoryFile: null };
 }
 
 
 // Formulierstate en opslaan van de quiz-editor. De pagina toont alleen.
-function useQuizEditor() {
+function useQuizEditor(quizId) {
   const [title, setTitle] = useState("");
   const [questions, setQuestions] = useState([emptyQuestion()]);
+
+  const [loading, setLoading] = useState(Boolean(quizId));
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  useEffect(() => {
+    if (!quizId) return;
+    let cancelled = false;
+    getQuiz(quizId)
+      .then((quiz) => {
+        if (cancelled) return;
+        loadQuiz(quiz);
+        setLoading(false);
+      })
+      .catch(() => { if (!cancelled) setLoadFailed(true); });
+    return () => { cancelled = true; };
+  }, [quizId]);
+
+  function updateQuestion(index, changes) {
+    setQuestions((prev) => prev.map((q, i) => (i === index ? { ...q, ...changes } : q)));
+  }
+
+  function moveQuestion(index, step) {
+    setQuestions((prev) => {
+      const next = [...prev];
+      [next[index], next[index + step]] = [next[index + step], next[index]];
+      return next;
+    });
+  }
 
   function updateQuestionText(index, text) {
     setQuestions((prev) =>
@@ -87,6 +116,9 @@ function useQuizEditor() {
         ...emptyQuestion(),
         text: q.text,
         file: q.file ?? null,
+        category: q.category ?? "",
+        categoryImage: q.categoryImage ?? undefined,
+        categoryFile: q.categoryFile ?? null,
         answers,
         order: q.order === true,
         correct: q.order ? [] : q.correctAnswers.map((a) => answers.indexOf(a)).filter((i) => i >= 0),
@@ -108,6 +140,9 @@ function useQuizEditor() {
   function cleanQuestions() {
     return questions.map((q) => ({
       file: q.file,
+      category: q.category.trim() || undefined,
+      categoryFile: q.categoryFile,
+      categoryImage: q.categoryImage,
       mediaType: q.mediaType,
       mediaUrl: q.mediaUrl,
       text: q.text.trim(),
@@ -133,6 +168,9 @@ function useQuizEditor() {
       if (q.file && q.file.size > MAX_FILE_BYTES) {
         return `Het bestand bij vraag ${n} is groter dan 50 MB.`;
       }
+      if (q.categoryFile && q.categoryFile.size > MAX_FILE_BYTES) {
+        return `De categorie-afbeelding bij vraag ${n} is groter dan 50 MB.`;
+      }
       if (q.text === "") {
         return `Vraag ${n} heeft nog geen vraagtekst.`;
       }
@@ -151,21 +189,27 @@ function useQuizEditor() {
   }
 
   async function save() {
+    const cleaned = cleanQuestions();
+    // Een afbeelding per categorie; een nieuw gekozen bestand gaat voor
+    const images = {};
+    for (const q of cleaned) {
+      if (q.category && q.categoryImage) images[q.category] ??= q.categoryImage;
+    }
+    for (const q of cleaned) {
+      if (q.category && q.categoryFile) images[q.category] = (await uploadMedia(q.categoryFile)).mediaUrl;
+    }
+
     // Eerst alle bestanden: mislukt een upload, dan ontstaat er geen halve quiz
     const prepared = [];
-    for (const { file, ...question } of cleanQuestions()) {
+    for (const { file, categoryFile, categoryImage, ...question } of cleaned) {
+      // Zonder nieuw bestand blijft de bestaande media staan
       const media = file ? await uploadMedia(file) : {};
-      // Zonder nieuw bestand blijft de media uit een import staan
-      prepared.push({ ...question, ...media });
+      prepared.push({ ...question, ...media, categoryImage: images[question.category] });
     }
 
-    const quiz = await createQuiz(title.trim());
-
-    for (const question of prepared) {
-      await addQuestion(quiz.id, question);
-    }
-
-    return quiz.id;
+    const id = quizId ?? (await createQuiz(title.trim())).id;
+    await updateQuiz(id, title.trim(), prepared);
+    return id;
   }
 
   return {
@@ -183,6 +227,10 @@ function useQuizEditor() {
     save,
     makeTrueFalse,
     loadQuiz,
+    updateQuestion,
+    moveQuestion,
+    loading,
+    loadFailed,
   };
 
 }

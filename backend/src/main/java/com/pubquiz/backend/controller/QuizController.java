@@ -5,6 +5,7 @@ import com.pubquiz.backend.api.model.AddQuestionRequest;
 import com.pubquiz.backend.api.model.CreateQuizRequest;
 import com.pubquiz.backend.api.model.QuestionResponse;
 import com.pubquiz.backend.api.model.QuizResponse;
+import com.pubquiz.backend.api.model.UpdateQuizRequest;
 import com.pubquiz.backend.config.CurrentHost;
 import com.pubquiz.backend.mapper.QuizMapper;
 import com.pubquiz.backend.model.Question;
@@ -50,6 +51,22 @@ public class QuizController implements QuizzesApi {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(quizMapper.toQuizResponse(quiz));
+    }
+
+    @Override
+    public ResponseEntity<QuizResponse> updateQuiz(String id, UpdateQuizRequest request) {
+        Quiz quiz = quizService.replaceQuiz(id, currentHost.id(), request.getTitle(), request.getQuestions());
+        if (quiz == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(quizMapper.toQuizResponse(quiz));
+    }
+
+    @Override
+    public ResponseEntity<Void> deleteQuiz(String id) {
+        return quizService.deleteQuiz(id, currentHost.id())
+                ? ResponseEntity.ok().build()
+                : ResponseEntity.notFound().build();
     }
 
     @Override

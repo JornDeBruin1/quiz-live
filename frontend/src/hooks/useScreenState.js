@@ -10,8 +10,11 @@ function useScreenState(gameCode) {
   const [finalStandings, setFinalStandings] = useState(null);
   const [answeringClosed, setAnsweringClosed] = useState(false);
 
+  const [categoryIntro, setCategoryIntro] = useState(null);
+
   const applySnapshot = useCallback((snapshot) => {
     setGame(snapshot);
+    if (snapshot.gameState === "QUESTION_ACTIVE") setCategoryIntro(null);
     setCurrentQuestion(snapshot.currentQuestion ?? null);
     setQuestionResult(snapshot.questionResult ?? null);
     setAnsweringClosed(snapshot.gameState === "QUESTION_ENDED");
@@ -34,11 +37,15 @@ function useScreenState(gameCode) {
   }, [restoreState]);
 
   const handleGameEvent = useCallback((event) => {
-    if (event.type === "PLAYER_JOINED" || event.type === "ANSWER_SUBMITTED") {
+    if (event.type === "PLAYER_JOINED" || event.type === "ANSWER_SUBMITTED" || event.type === "PLAYER_REMOVED") {
       setGame(event.payload);
     }
 
+    if (event.type === "CATEGORY_STARTED") setCategoryIntro(event.payload);
+    if (event.type === "GAME_FINISHED") setCategoryIntro(null);
+
     if (event.type === "QUESTION_STARTED") {
+      setCategoryIntro(null);
       setCurrentQuestion(event.payload);
       setQuestionResult(null);
       setFinalStandings(null);
@@ -73,6 +80,7 @@ function useScreenState(gameCode) {
     questionResult,
     finalStandings,
     answeringClosed,
+    categoryIntro,
     socketConnected,
   };
 }

@@ -17,6 +17,8 @@ public class Question {
     private String mediaType;
     private String mediaUrl;
     private String type;
+    private String category;
+    private String categoryImage;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @OrderColumn(name = "position")
@@ -84,6 +86,19 @@ public class Question {
     public void setMedia(String mediaType, String mediaUrl) {
         this.mediaType = mediaType;
         this.mediaUrl = mediaUrl;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public String getCategoryImage() {
+        return categoryImage;
+    }
+
+    public void setCategory(String category, String categoryImage) {
+        this.category = category;
+        this.categoryImage = categoryImage;
     }
 
     public void setType(String type) {

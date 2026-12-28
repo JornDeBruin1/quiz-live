@@ -56,6 +56,10 @@ public class Quiz {
         return questions;
     }
 
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
     public void addQuestion(Question question) {
         questions.add(question);
     }

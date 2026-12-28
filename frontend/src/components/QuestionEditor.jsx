@@ -1,4 +1,9 @@
+import MediaPreview from "./MediaPreview";
+
 function QuestionEditor({
+  onChange,
+  onMoveUp,
+  onMoveDown,
   question,
   number,
   canRemove,
@@ -13,6 +18,26 @@ function QuestionEditor({
   return (
     <div className="question-editor">
       <h3>Vraag {number}</h3>
+      <div className="move-buttons">
+        <button type="button" className="secondary" disabled={!onMoveUp} onClick={onMoveUp}>↑ Omhoog</button>
+        <button type="button" className="secondary" disabled={!onMoveDown} onClick={onMoveDown}>↓ Omlaag</button>
+      </div>
+      <input
+        type="text"
+        list="categories"
+        placeholder="Categorie, bijv. Sport (niet verplicht)"
+        maxLength={100}
+        value={question.category}
+        onChange={(e) => onChange({ category: e.target.value, categoryImage: undefined, categoryFile: null })}
+      />
+      {question.category.trim() !== "" && (
+        <label>
+          Afbeelding voor deze categorie (een keer kiezen is genoeg)
+          <input type="file" accept="image/jpeg,image/png,image/gif,image/webp"
+            onChange={(e) => onChange({ categoryFile: e.target.files[0] ?? null })} />
+          <MediaPreview file={question.categoryFile} url={question.categoryImage} type="image" />
+        </label>
+      )}
       <input
         type="text"
         placeholder="Vraagtekst"
@@ -28,8 +53,16 @@ function QuestionEditor({
           onChange={(e) => onFileChange(e.target.files[0] ?? null)}
         />
       </label>
-      {question.file && <p>Gekozen bestand: {question.file.name}</p>}
-      {question.mediaUrl && !question.file && <p>Media uit import blijft behouden.</p>}
+      <MediaPreview file={question.file} url={question.mediaUrl} type={question.mediaType} />
+      {(question.file || question.mediaUrl) && (
+        <button type="button" className="secondary"
+          onClick={(e) => {
+            e.currentTarget.parentElement.querySelectorAll('input[accept*="audio"]').forEach((i) => { i.value = ""; });
+            onChange({ file: null, mediaUrl: undefined, mediaType: undefined });
+          }}>
+          Media verwijderen
+        </button>
+      )}
       <button type="button" className="secondary" onClick={onTrueFalse}>
         Waar / niet waar
       </button>

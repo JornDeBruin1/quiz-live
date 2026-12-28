@@ -13,6 +13,7 @@ function usePlayerGame(gameCode, playerToken, onInvalidSession) {
   const [answeringClosed, setAnsweringClosed] = useState(false);
   const [finalStandings, setFinalStandings] = useState(null);
   const [hasAnswered, setHasAnswered] = useState(false);
+  const [categoryIntro, setCategoryIntro] = useState(null);
   const [restoring, setRestoring] = useState(true);
   const [restoreError, setRestoreError] = useState(null);
   const readyRef = useRef(false);
@@ -30,7 +31,11 @@ function usePlayerGame(gameCode, playerToken, onInvalidSession) {
 }, []);
 
 const applyEvent = useCallback((event) => {
+  if (event.type === "CATEGORY_STARTED") setCategoryIntro(event.payload);
+  if (event.type === "GAME_FINISHED") setCategoryIntro(null);
+
   if (event.type === "QUESTION_STARTED") {
+    setCategoryIntro(null);
     setCurrentQuestion(event.payload);
     setSelectedAnswers([]);
     setHasAnswered(false);
@@ -96,7 +101,13 @@ const restoreSession = useCallback(async () => {
   }
 }, [gameCode, playerToken, onInvalidSession, applySnapshot, applyEvent]);
 
-const socketConnected = useGameSocket(gameCode, handleGameEvent, restoreSession);
+// Verwijderd door de host? Dan geeft herstellen 404 en volgt het meedoen-scherm
+const handleSocketEvent = useCallback((event) => {
+  if (event.type === "PLAYER_REMOVED") void restoreSession();
+  else handleGameEvent(event);
+}, [restoreSession, handleGameEvent]);
+
+const socketConnected = useGameSocket(gameCode, handleSocketEvent, restoreSession);
 
   async function handleAnswer(answers) {
   if (!readyRef.current || hasAnswered || questionResult || answeringClosed) return;
@@ -128,6 +139,7 @@ const socketConnected = useGameSocket(gameCode, handleGameEvent, restoreSession)
     retryRecovery: restoreSession,
     handleAnswer,
     socketConnected,
+    categoryIntro,
   };
 }
 

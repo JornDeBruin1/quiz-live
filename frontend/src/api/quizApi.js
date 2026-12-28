@@ -24,3 +24,11 @@ export function listMyQuizzes() {
 export function getQuiz(quizId) {
   return request(`/quizzes/${quizId}`);
 }
+
+export function updateQuiz(quizId, title, questions) {
+  return request(`/quizzes/${quizId}`, { method: "PUT", body: { title, questions } });
+}
+
+export function deleteQuiz(quizId) {
+  return request(`/quizzes/${quizId}`, { method: "DELETE" });
+}

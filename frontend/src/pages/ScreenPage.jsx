@@ -1,3 +1,5 @@
+import CategoryView from "../components/CategoryView";
+import ConnectionStatus from "../components/ConnectionStatus";
 import { useParams } from "react-router-dom";
 import useScreenState from "../hooks/useScreenState";
 import LobbyView from "../components/LobbyView";
@@ -7,9 +9,9 @@ import FinalStandingsView from "../components/FinalStandingsView";
 
 function ScreenPage() {
   const { gameCode } = useParams();
-  const { game, error, currentQuestion, questionResult, finalStandings, answeringClosed } = useScreenState(gameCode);
+  const { game, error, currentQuestion, questionResult, finalStandings, answeringClosed, categoryIntro, socketConnected } = useScreenState(gameCode);
 
-  if (error) {
+  if (error && !game) {
     return <p>Spel niet gevonden voor gamecode {gameCode}</p>;
   }
 
@@ -17,7 +19,8 @@ function ScreenPage() {
     return <p>Laden...</p>;
   }
 
-    if (finalStandings) {
+  function view() {
+  if (finalStandings) {
     return <FinalStandingsView standings={finalStandings} />;
   }
 
@@ -34,6 +37,14 @@ function ScreenPage() {
       currentQuestion={currentQuestion}
       answeringClosed={answeringClosed}
     />
+  );
+  }
+
+  return (
+    <>
+      <ConnectionStatus connected={socketConnected} />
+      {categoryIntro ? <CategoryView {...categoryIntro} /> : view()}
+    </>
   );
 }
 export default ScreenPage;

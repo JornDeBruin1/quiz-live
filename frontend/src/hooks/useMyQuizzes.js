@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { listMyQuizzes } from "../api/quizApi";
+import { listMyQuizzes, deleteQuiz } from "../api/quizApi";
 
 export function useMyQuizzes() {
   const [quizzes, setQuizzes] = useState([]);
@@ -15,5 +15,15 @@ export function useMyQuizzes() {
     return () => { cancelled = true; };
   }, []);
 
-  return { quizzes, loading, error };
+  async function remove(quiz) {
+    if (!window.confirm(`Quiz "${quiz.title}" definitief verwijderen?`)) return;
+    try {
+      await deleteQuiz(quiz.id);
+      setQuizzes((prev) => prev.filter((q) => q.id !== quiz.id));
+    } catch {
+      window.alert("Verwijderen mislukt.");
+    }
+  }
+
+  return { quizzes, loading, error, remove };
 }

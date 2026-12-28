@@ -1,5 +1,7 @@
 package com.pubquiz.backend.service;
 
+import java.util.ArrayList;
+import com.pubquiz.backend.api.model.AddQuestionRequest;
 import com.pubquiz.backend.exception.ForbiddenException;
 import com.pubquiz.backend.exception.InvalidQuestionException;
 import com.pubquiz.backend.model.Question;
@@ -84,6 +86,47 @@ public class QuizService {
         question.setMedia(mediaType, mediaUrl);
         quiz.addQuestion(question);
         quizRepository.save(quiz);
+        return question;
+    }
+
+    // Vervangt titel en alle vragen in een keer; null als de quiz niet bestaat
+    @Transactional
+    public Quiz replaceQuiz(String quizId, String hostId, String title, List<AddQuestionRequest> requests) {
+        Quiz quiz = getOwnedQuiz(quizId, hostId);
+        if (quiz == null) {
+            return null;
+        }
+        List<Question> questions = requests.stream().map(this::toQuestion).toList();
+        quiz.setTitle(title);
+        quiz.getQuestions().clear();
+        questions.forEach(quiz::addQuestion);
+        return quiz;
+    }
+
+    @Transactional
+    public boolean deleteQuiz(String quizId, String hostId) {
+        Quiz quiz = getOwnedQuiz(quizId, hostId);
+        if (quiz == null) {
+            return false;
+        }
+        quizRepository.delete(quiz);
+        return true;
+    }
+
+    private Question toQuestion(AddQuestionRequest request) {
+        List<String> answers = request.getAnswers();
+        List<String> correct = request.getCorrectAnswers();
+        if (correct.isEmpty() || !answers.containsAll(correct)
+                || correct.stream().distinct().count() != correct.size()
+                || (request.getMediaType() == null) != (request.getMediaUrl() == null)) {
+            throw new InvalidQuestionException();
+        }
+        Question question = new Question(UUID.randomUUID().toString(), request.getText(),
+                new ArrayList<>(answers), correct.get(0));
+        question.setCorrectAnswers(correct);
+        if (Boolean.TRUE.equals(request.getOrder())) question.setType("ORDER");
+        question.setMedia(request.getMediaType(), request.getMediaUrl());
+        question.setCategory(request.getCategory(), request.getCategoryImage());
         return question;
     }
 }

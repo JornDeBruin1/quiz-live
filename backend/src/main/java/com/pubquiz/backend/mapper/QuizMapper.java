@@ -21,6 +21,8 @@ public class QuizMapper {
                 .id(question.getId())
                 .order(question.isOrder())
                 .text(question.getText())
+                .category(question.getCategory())
+                .categoryImage(question.getCategoryImage())
                 .answers(question.getAnswers())
                 .correctAnswers(question.getCorrectAnswers())
                 .mediaType(question.getMediaType())

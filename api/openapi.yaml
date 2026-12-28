@@ -81,6 +81,25 @@ paths:
           description: Deze naam is al in gebruik in dit spel
         '410':
           description: Het spel is al afgelopen
+    delete:
+      tags: [games]
+      operationId: removePlayer
+      summary: Host verwijdert een speler
+      parameters:
+        - $ref: '#/components/parameters/GameCode'
+        - name: name
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Verwijderd
+        '404':
+          description: Spel of speler niet gevonden
+        '409':
+          description: Niet toegestaan tijdens een vraag
+
   /api/games/{code}/players/session:
     get:
       tags: [games]
@@ -229,6 +248,39 @@ paths:
           description: Quiz niet gevonden
         '403':
           description: Dit onderdeel is van een andere host
+
+    put:
+      tags: [quizzes]
+      operationId: updateQuiz
+      summary: Vervangt titel en vragen van een quiz
+      parameters:
+        - $ref: '#/components/parameters/QuizId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateQuizRequest'
+      responses:
+        '200':
+          description: Bijgewerkt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizResponse'
+        '404':
+          description: Quiz niet gevonden
+    delete:
+      tags: [quizzes]
+      operationId: deleteQuiz
+      summary: Verwijdert een quiz
+      parameters:
+        - $ref: '#/components/parameters/QuizId'
+      responses:
+        '200':
+          description: Verwijderd
+        '404':
+          description: Quiz niet gevonden
 
   /api/quizzes/{id}/questions:
     post:
@@ -439,6 +491,15 @@ components:
       type: object
       required: [id, text, answers, correctAnswers]
       properties:
+        category:
+          type: string
+          maxLength: 100
+          nullable: true
+        categoryImage:
+          type: string
+          nullable: true
+          maxLength: 255
+          pattern: '^/media/.+'
         order:
           type: boolean
         id:
@@ -485,10 +546,31 @@ components:
           pattern: '.*\S.*'
           maxLength: 255
 
+    UpdateQuizRequest:
+      type: object
+      required: [title, questions]
+      properties:
+        title:
+          type: string
+          pattern: '.*\S.*'
+          maxLength: 255
+        questions:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/AddQuestionRequest'
+
     AddQuestionRequest:
       type: object
       required: [text, answers, correctAnswers]
       properties:
+        category:
+          type: string
+          maxLength: 100
+        categoryImage:
+          type: string
+          maxLength: 255
+          pattern: '^/media/.+'
         order:
           type: boolean
         text:

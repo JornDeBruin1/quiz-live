@@ -36,6 +36,8 @@ public class Game {
     private long questionStartTime = 0;
     private String quizId;
     private String ownerId;
+    // Vraagnummer waarvan het categoriescherm al getoond is (Integer: oude rijen zijn leeg)
+    private Integer introIndex;
 
     // Bijhouden wie er al geantwoord heeft op de huidige vraag,
     // zodat niemand twee keer kan antwoorden
@@ -105,6 +107,19 @@ public class Game {
         players.forEach(Player::clearSubmittedAnswers);
         questionStartTime = System.currentTimeMillis();
         questionDeadline = questionStartTime + (durationSeconds * 1000L);
+    }
+
+    public boolean isIntroShown(int index) {
+        return introIndex != null && introIndex == index;
+    }
+
+    public void showIntro(int index) {
+        introIndex = index;
+    }
+
+    public void removePlayer(Player player) {
+        players.remove(player);
+        playersWhoAnswered.remove(player.getToken());
     }
 
     public void endQuestion() {

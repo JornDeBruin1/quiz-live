@@ -36,6 +36,10 @@ The project is built as a learning project to explore modern frontend and backen
 * Result screen with the correct answer and a live leaderboard after every question
 * Ownership checks: only the owner of a quiz or game can use it as host
 * Light and dark theme with a manual switch
+* Categories: give questions a category with an optional image; a title card appears on the large screen when a new category starts (host clicks again to show the question)
+* Edit and delete quizzes, reorder questions and preview media in the editor
+* The host can remove a player in the lobby or between questions
+* A notice on screen, phone and host page when the connection drops; it reconnects automatically
 * Export a quiz from "My Quizzes" to a single JSON file, including images, audio and video; import it in the quiz editor, check it and save (the file contains the correct answers, so don't share it with players)
 * After a game, the player's session is cleared and a "Nieuw spel" button returns to the join screen
 * A "back to start" button on the join screen (hidden during a game)
@@ -364,7 +368,8 @@ The project is developed in phases. ✅ means done.
 * `backend/uploads/` is not in Git: back it up, or export the quiz (the export includes the media).
 * Exporting or importing may fail for quizzes with hundreds of MB of media.
 * Browsers can block audio and video autoplay until you have clicked on the large screen once.
-* Saved quizzes cannot be edited or deleted yet.
+* Don't edit or delete a quiz while a game using it is running.
+* Refreshing the large screen during a category card hides the card; click on to the question.
 * If a login token expires while a page is open, the user is sent to the login page but not back to the page they were on afterwards.
 
 ## Learning Goals

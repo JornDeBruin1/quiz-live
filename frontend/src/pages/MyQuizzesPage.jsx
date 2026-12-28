@@ -3,7 +3,7 @@ import { useMyQuizzes } from "../hooks/useMyQuizzes";
 import QuizList from "../components/QuizList";
 
 export default function MyQuizzesPage() {
-  const { quizzes, loading, error } = useMyQuizzes();
+  const { quizzes, loading, error, remove } = useMyQuizzes();
 
   // Verlopen token: de client heeft het al gewist, dus terug naar inloggen
   if (error?.status === 401) {
@@ -18,7 +18,7 @@ export default function MyQuizzesPage() {
       {error && error.status !== 401 && (
         <p className="error" role="alert">Kon de quizzen niet laden.</p>
       )}
-      {!loading && !error && <QuizList quizzes={quizzes} />}
+      {!loading && !error && <QuizList quizzes={quizzes} onDelete={remove} />}
     </div>
   );
 }
