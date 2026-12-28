@@ -36,6 +36,10 @@ The project is built as a learning project to explore modern frontend and backen
 * Result screen with the correct answer and a live leaderboard after every question
 * Ownership checks: only the owner of a quiz or game can use it as host
 * Light and dark theme with a manual switch
+* Export a quiz from "My Quizzes" to a single JSON file, including images, audio and video; import it in the quiz editor, check it and save (the file contains the correct answers, so don't share it with players)
+* After a game, the player's session is cleared and a "Nieuw spel" button returns to the join screen
+* A "back to start" button on the join screen (hidden during a game)
+* Quiz list with aligned actions, and hover effects for mouse users (respects reduced motion)
 * Responsive layout, tested on a phone over the local network
 
 ### Planned
@@ -247,7 +251,7 @@ The host panel and the large screen update in real time as players join.
 
 ### 3. The host starts a question
 
-The large screen shows the question, the answers and a countdown. The player's phone shows the question with large answer buttons.
+The large screen shows the question and the answers. The player's phone shows the question with large answer buttons.
 
 ```text
 What is the capital of France?
@@ -268,7 +272,6 @@ The backend checks that:
 
 * the game exists and the submitted player token belongs to a player in that game
 * a question is active
-* the deadline has not passed
 * the player has not answered yet
 
 A correct answer scores more points the faster it arrives. When the deadline passes, or when every player has answered, the server closes answering.
@@ -358,7 +361,10 @@ The project is developed in phases. ✅ means done.
 
 ## Known Issues and Next Steps
 
-* There are no intermediate top 5 standings yet. The leaderboard after each question shows every player.
+* `backend/uploads/` is not in Git: back it up, or export the quiz (the export includes the media).
+* Exporting or importing may fail for quizzes with hundreds of MB of media.
+* Browsers can block audio and video autoplay until you have clicked on the large screen once.
+* Saved quizzes cannot be edited or deleted yet.
 * If a login token expires while a page is open, the user is sent to the login page but not back to the page they were on afterwards.
 
 ## Learning Goals
