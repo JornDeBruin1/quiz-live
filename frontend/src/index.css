@@ -1,50 +1,53 @@
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Unbounded:wght@600;800&display=swap");
+
 /* Design tokens: kleuren, maten en lettertypes op één plek. */
 :root {
-  color-scheme: light;
-
-  /* kleuren (witte tekst op primary/success/danger haalt ongeveer 4.8:1 of meer) */
-  --color-bg: #f8fafc;
-  --color-surface: #ffffff;
-  --color-text: #0f172a;
-  --color-text-muted: #475569;
-  --color-border: #cbd5e1;
-  --color-primary: #2563eb;
-  --color-success-text: #15803d;
-  --color-danger-text: #b91c1c;
+  color-scheme: dark;
+  --color-bg: #0c0724;
+  --color-surface: #1a1245;
+  --color-text: #f5f2ff;
+  --color-text-muted: #b4abdc;
+  --color-border: #4b3b9a;
+  --color-primary: #7b2ff7;
+  --color-accent: #22e6ff;
+  --color-second: #ff2bd6;
+  --color-success: #0f8a5f;
+  --color-danger: #d11f5a;
+  --color-success-text: #3dffb0;
+  --color-danger-text: #ff6b9a;
   --color-on-color: #ffffff;
-  --color-link: #1d4ed8;
+  --color-link: #22e6ff;
 
-  /* ruimte en vorm */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
   --space-5: 1.5rem;
   --space-6: 2rem;
-  --radius: 0.5rem;
+  --radius: 0.375rem;
   /* 44px: minimale tikgrootte op een telefoon */
-  --tap-min: 2.75rem; 
+  --tap-min: 2.75rem;
 
-  /* typografie */
-  --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
-  --font-size-base: 1rem;
+  --font-sans: "Outfit", system-ui, sans-serif;
+  --font-display: "Unbounded", var(--font-sans);
+  --font-size-base: 1.0625rem;
   --font-size-lg: 1.25rem;
   --font-size-xl: 1.5rem;
   --font-size-2xl: 2rem;
   --font-size-timer: 3rem;
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
-
-  --color-bg: #0f172a;
-  --color-surface: #1e293b;
-  --color-text: #f1f5f9;
-  --color-text-muted: #94a3b8;
-  --color-border: #334155;
-  --color-success-text: #4ade80;
-  --color-danger-text: #f87171;
-  --color-link: #93c5fd;
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #f3f1ff;
+  --color-surface: #ffffff;
+  --color-text: #170d3f;
+  --color-text-muted: #51478a;
+  --color-border: #b7abf0;
+  --color-accent: #6a1fe0;
+  --color-success-text: #0b6e4b;
+  --color-danger-text: #b3134a;
+  --color-link: #5b16c9;
 }
 
 /* Kleine reset: breedtes rekenen inclusief padding en rand */
@@ -60,6 +63,7 @@ body {
   font-size: var(--font-size-base);
   line-height: 1.5;
   color: var(--color-text);
+  min-height: 100vh;
   background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
 }
@@ -67,6 +71,8 @@ body {
 h1,
 h2,
 h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
   margin: 0 0 var(--space-3);
   line-height: 1.2;
 }

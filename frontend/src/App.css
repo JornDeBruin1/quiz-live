@@ -421,3 +421,122 @@ button.secondary {
 .answer-option.selected {
   outline: 3px solid currentColor;
 }
+
+/* Tv-quizshow */
+button, .button-link, .home-page nav a {
+  font-weight: 700;
+  border-radius: 999px;
+}
+button:not(.secondary):not(.answer-option):not(:disabled) {
+  box-shadow: 0 0 1rem rgb(123 47 247 / 0.7);
+}
+.app-header button { box-shadow: none !important; }
+
+/* Vier antwoordkleuren, als de vakken in een studio */
+.answer-option, .answer-list li {
+  --neon: var(--color-accent);
+  border-radius: 999px;
+  border: 2px solid var(--neon);
+  box-shadow: 0 0 0.75rem -0.15rem var(--neon), inset 0 0 1.25rem -0.75rem var(--neon);
+  font-weight: 600;
+  font-size: var(--font-size-lg);
+}
+:is(.answers, .answer-list) > :nth-child(4n+2) { --neon: var(--color-second); }
+:is(.answers, .answer-list) > :nth-child(4n+3) { --neon: #e0a800; }
+:is(.answers, .answer-list) > :nth-child(4n) { --neon: #1fc98a; }
+.answer-option:hover:not(:disabled), .answer-option:active:not(:disabled) { border-color: var(--neon); }
+.answer-option.selected {
+  background: var(--neon);
+  color: #0c0724;
+  outline: none;
+}
+
+.screen-page .game-code {
+  font-family: var(--font-display);
+  color: var(--color-text);
+  text-shadow: 0 0 0.08em var(--color-second), 0 0 0.35em var(--color-second);
+}
+
+.leaderboard li {
+  margin-bottom: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+.leaderboard li:first-child {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 1.25rem -0.25rem var(--color-accent);
+  font-size: 1.2em;
+  font-weight: 700;
+}
+
+/* Rustiger antwoordkleuren */
+.answer-option, .answer-list li {
+  box-shadow: none;
+}
+.answer-option, .answer-list li { border-color: color-mix(in srgb, var(--neon) 60%, var(--color-surface)); }
+.answer-option { background: color-mix(in srgb, var(--neon) 10%, var(--color-surface)); }
+.answer-option.selected { background: color-mix(in srgb, var(--neon) 75%, white); }
+
+/* Quiz maken */
+.app:has(.quiz-editor) { max-width: 44rem; }
+.quiz-editor { gap: var(--space-5); text-align: left; }
+.quiz-editor > h1 { margin: 0; }
+.quiz-editor > input { font-size: var(--font-size-xl); font-weight: 700; }
+
+.question-editor {
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: 1.25rem;
+}
+.question-editor h3 { color: var(--color-link); }
+.question-editor input:not([type="checkbox"]) { background: var(--color-bg); border-radius: 0.75rem; }
+.question-editor label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.question-editor input[type="file"] { border-style: dashed !important; }
+.question-editor input[type="file"]::file-selector-button {
+  margin-right: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+.question-editor input[type="checkbox"] {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin: 0;
+  accent-color: var(--color-success);
+}
+.question-editor p { margin: 0; color: var(--color-text-muted); }
+.question-editor button.secondary { align-self: flex-start; margin: 0; box-shadow: none; }
+
+.answer-row { gap: var(--space-3); }
+/* Aangevinkt = juist: meteen zichtbaar */
+.answer-row:has(input:checked) input[type="text"] {
+  border-color: var(--color-success-text);
+  background: color-mix(in srgb, var(--color-success-text) 12%, var(--color-bg));
+}
+
+/* Verwijderen is geen hoofdactie */
+.question-editor > button:not(.secondary) {
+  align-self: flex-end;
+  color: var(--color-danger-text);
+  background: none;
+  border: none;
+  box-shadow: none !important;
+  text-decoration: underline;
+}
+.quiz-editor > button.secondary { border: 2px dashed var(--color-border); }
+
+/* Geen gloed */
+button, .leaderboard li, .answer-option, .answer-list li { box-shadow: none !important; }
+.screen-page .game-code { text-shadow: none; }
+.question-editor > button.secondary {
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+}

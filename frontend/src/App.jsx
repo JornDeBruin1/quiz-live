@@ -22,8 +22,8 @@ function App() {
           <Route path="/quiz-editor" element={<ProtectedRoute><QuizEditorPage /></ProtectedRoute>} />
           <Route path="/screen/:gameCode" element={<ScreenPage />} />
           <Route path="/player" element={<PlayerPage />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          <Route path="/Login" element={<Login />} />
+          <Route path="/Register" element={<Register />} />
           <Route path="/my-quizzes" element={<ProtectedRoute><MyQuizzesPage /></ProtectedRoute>} />
         </Routes>
       </div>

@@ -1,19 +1,12 @@
-import { sortStandings } from "../utils/standings";
+import Leaderboard from "./Leaderboard";
 
-function ResultView({ questionResult }) {
+function ResultView({ questionResult, isOrder, gameCode }) {
   return (
     <div className="screen-page">
       <h2>Correct antwoord:</h2>
       <p className="correct-answer">{questionResult.correctAnswers.join(", ")}</p>
       <h3>Stand:</h3>
-      <ol className="leaderboard">
-        {sortStandings(questionResult.leaderboard).slice(0, 5).map((player) => (
-          <li key={player.name}>
-            <span className="name">{player.name}</span>
-            <span>{player.score} punten</span>
-          </li>
-        ))}
-      </ol>
+      <Leaderboard gameCode={gameCode} players={questionResult.leaderboard} />
     </div>
   );
 }

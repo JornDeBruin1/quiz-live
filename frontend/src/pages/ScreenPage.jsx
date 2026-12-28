@@ -26,7 +26,7 @@ function ScreenPage() {
   }
 
   if (questionResult) {
-    return <ResultView questionResult={questionResult} />;
+    return <ResultView questionResult={questionResult} isOrder={currentQuestion.order} gameCode={gameCode} />;
   }
 
   return (
