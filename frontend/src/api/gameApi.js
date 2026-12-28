@@ -45,6 +45,10 @@ export function submitAnswer(gameCode, playerToken, answer) {
   });
 }
 
+export function closeAnswers(gameCode) {
+  return request(`/games/${gameCode}/close-answers`, { method: "POST" });
+}
+
 export function showResults(gameCode) {
   return request(`/games/${gameCode}/show-results`, { method: "POST" });
 }

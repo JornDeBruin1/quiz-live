@@ -1,7 +1,7 @@
 import { useCallback, useState,  } from "react";
 import { useSearchParams } from "react-router-dom";
 import useGameSocket from "../useGameSocket";
-import { createGame, getGame, startNextQuestion, showResults } from "../api/gameApi";
+import { createGame, getGame, startNextQuestion, showResults, closeAnswers } from "../api/gameApi";
 import { describeGameError } from "../api/GameErrors";
 import useHostQuiz from "../hooks/useHostQuiz";
 
@@ -93,6 +93,10 @@ function HostPage() {
     return runAction(() => startNextQuestion(game.gameCode));
   }
 
+  function handleCloseAnswers() {
+    return runAction(() => closeAnswers(game.gameCode));
+  }
+
   function handleShowResults() {
     return runAction(() => showResults(game.gameCode));
   }
@@ -142,7 +146,9 @@ function HostPage() {
       )}
 
       {phase === "active" && (
-        <button disabled>Vraag loopt...</button>
+        <button onClick={handleCloseAnswers} disabled={busy}>
+          Sluit antwoorden
+        </button>
       )}
       {phase === "closed" && (
         <button onClick={handleShowResults} disabled={busy}>

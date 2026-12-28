@@ -12,7 +12,6 @@ import com.pubquiz.backend.model.Question;
 import com.pubquiz.backend.model.Quiz;
 import com.pubquiz.backend.repository.GameRepository;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,7 +23,6 @@ public class GameService {
 
     private static final int QUESTION_DURATION_SECONDS = 20;
     private static final int MAX_POINTS = 1000;
-    private static final int MIN_POINTS_IF_CORRECT = 100;
 
     private final GameRepository gameRepository;
     private final SimpMessagingTemplate messagingTemplate;
@@ -134,6 +132,25 @@ public class GameService {
         return true;
     }
 
+    // Zonder timer sluit de host de vraag als niet iedereen antwoordt
+    @Transactional
+    public boolean closeAnswers(String gameCode, String hostId) {
+        Game game = gameRepository.findForUpdate(gameCode).orElse(null);
+
+        if (game == null) {
+            return false;
+        }
+        if (!game.isOwnedBy(hostId)) {
+            throw new ForbiddenException();
+        }
+        if (!game.getGameState().equals("QUESTION_ACTIVE")) {
+            throw new InvalidGameStateException();
+        }
+
+        endQuestion(gameCode, game);
+        return true;
+    }
+
     @Transactional
     public boolean showResults(String gameCode, String hostId) {
         Game game = gameRepository.findForUpdate(gameCode).orElse(null);
@@ -168,10 +185,6 @@ public class GameService {
             return false;
         }
 
-        if (game.isDeadlinePassed()) {
-            return false;
-        }
-
         if (game.hasPlayerAnswered(playerToken)) {
             return false;
         }
@@ -196,15 +209,14 @@ public class GameService {
         boolean isCorrect = currentQuestion.getCorrectAnswer().equals(answer);
 
         if (isCorrect) {
-            int points = calculatePoints(game);
             long elapsedMs = System.currentTimeMillis() - game.getQuestionStartTime();
-            player.addScore(points);
+            player.addScore(MAX_POINTS);
             player.addAnswerTime(elapsedMs);
         }
 
         broadcast(gameCode, "ANSWER_SUBMITTED", game);
 
-        // Iedereen heeft geantwoord: niet wachten op de timer
+        // Iedereen heeft geantwoord: vraag sluiten
         if (game.allPlayersAnswered()) {
             endQuestion(gameCode, game);
         }
@@ -234,19 +246,6 @@ public class GameService {
     public record PlayerSessionSnapshot(Game game, Player player, Question currentQuestion) {
     }
 
-    // De timer draait elke seconde en zoekt actieve spellen waarvan de tijd om is.
-    @Scheduled(fixedDelay = 1000)
-    @Transactional
-    public void checkDeadlines() {
-        List<Game> activeGames = gameRepository.findByGameState("QUESTION_ACTIVE");
-
-        for (Game game : activeGames) {
-            if (game.isDeadlinePassed()) {
-                endQuestion(game.getGameCode(), game);
-            }
-        }
-    }
-
     private void endQuestion(String gameCode, Game game) {
         game.endQuestion();
         broadcast(gameCode, "ANSWERING_CLOSED", game);
@@ -264,18 +263,6 @@ public class GameService {
             return null;
         }
         return quiz.getQuestions().get(index);
-    }
-
-    private int calculatePoints(Game game) {
-        long now = System.currentTimeMillis();
-        long totalDuration = game.getQuestionDeadline() - game.getQuestionStartTime();
-        long timeUsed = now - game.getQuestionStartTime();
-
-        double fractionRemaining = 1.0 - ((double) timeUsed / totalDuration);
-        fractionRemaining = Math.max(0.0, Math.min(1.0, fractionRemaining));
-
-        int points = (int) (MAX_POINTS * fractionRemaining);
-        return Math.max(MIN_POINTS_IF_CORRECT, points);
     }
 
     private void broadcast(String gameCode, String eventType, Object payload) {

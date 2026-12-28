@@ -120,6 +120,23 @@ paths:
           description: Dit onderdeel is van een andere host
         '409':
           description: Het spel is niet in de status LOBBY of RESULTS_SHOWN
+  /api/games/{code}/close-answers:
+    post:
+      tags: [games]
+      operationId: closeAnswers
+      summary: Host sluit de antwoorden van de huidige vraag
+      parameters:
+        - $ref: '#/components/parameters/GameCode'
+      responses:
+        '200':
+          description: Antwoorden gesloten
+        '404':
+          description: Spel niet gevonden
+        '403':
+          description: Dit onderdeel is van een andere host
+        '409':
+          description: Het spel is niet in de status QUESTION_ACTIVE
+
   /api/games/{code}/show-results:
     post:
       tags: [games]

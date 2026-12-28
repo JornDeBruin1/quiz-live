@@ -377,52 +377,24 @@ class GameServiceTest {
         return new QuestionBank().getQuestion(0).getAnswers().get(0);
     }
 
-    private int scoreAfter(long elapsedMs) {
+    @Test
+    void submitAnswer_correctAnswer_scoresFixedPoints() {
         stubQuiz();
-        Game game = spy(activeGame());
-        long start = System.currentTimeMillis() - elapsedMs;
-        doReturn(start).when(game).getQuestionStartTime();
-        doReturn(start + 20_000).when(game).getQuestionDeadline();
+        Game game = activeGame();
         when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
 
-        gameService.submitAnswer(
-                GAME_CODE,
-                game.findPlayer("anna").getToken(),
-                "a"
-        );
+        gameService.submitAnswer(GAME_CODE, game.findPlayer("anna").getToken(), "a");
 
-        return game.findPlayer("anna").getScore();
+        assertThat(game.findPlayer("anna").getScore()).isEqualTo(1000);
     }
 
     @Test
-    void submitAnswer_immediately_scoresAlmostMaximum() {
-        assertThat(scoreAfter(0)).isBetween(980, 1000);
-    }
-
-    @Test
-    void submitAnswer_halfway_scoresAboutHalf() {
-        assertThat(scoreAfter(10_000)).isBetween(480, 500);
-    }
-
-    @Test
-    void submitAnswer_justBeforeDeadline_scoresMinimum() {
-        assertThat(scoreAfter(19_900)).isEqualTo(100);
-    }
-
-    @Test
-    void submitAnswer_afterDeadline_isRejected() {
-        Game game = spy(activeGame());
-        doReturn(true).when(game).isDeadlinePassed();
+    void closeAnswers_whileQuestionActive_endsQuestion() {
+        Game game = activeGame();
         when(gameRepository.findForUpdate(GAME_CODE)).thenReturn(Optional.of(game));
 
-        assertThat(gameService.submitAnswer(
-                GAME_CODE,
-                game.findPlayer("anna").getToken(),
-                "a"
-        )).isFalse();
-
-        assertThat(game.findPlayer("anna").getScore()).isZero();
-        verifyNoInteractions(messagingTemplate);
+        assertThat(gameService.closeAnswers(GAME_CODE, HOST_ID)).isTrue();
+        assertThat(game.getGameState()).isEqualTo("QUESTION_ENDED");
     }
 
     @Test
@@ -455,20 +427,6 @@ class GameServiceTest {
 
         assertThat(gameService.submitAnswer(GAME_CODE, "not-a-player-token", "a")).isFalse();
         verifyNoInteractions(messagingTemplate);
-    }
-
-    @Test
-    void checkDeadlines_whenTimeIsUp_closesAnswering() {
-        Game game = spy(activeGame());
-        doReturn(true).when(game).isDeadlinePassed();
-        when(gameRepository.findByGameState("QUESTION_ACTIVE")).thenReturn(List.of(game));
-
-        gameService.checkDeadlines();
-
-        assertThat(game.getGameState()).isEqualTo("QUESTION_ENDED");
-        ArgumentCaptor<GameEvent> event = ArgumentCaptor.forClass(GameEvent.class);
-        verify(messagingTemplate).convertAndSend(eq("/topic/game/" + GAME_CODE), event.capture());
-        assertThat(event.getValue().getType()).isEqualTo("ANSWERING_CLOSED");
     }
 
     @Test
