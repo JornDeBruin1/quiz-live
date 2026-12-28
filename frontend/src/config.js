@@ -5,7 +5,7 @@
 // export const API_BASE_URL = `http://${HOST}:8080/api`;
 // export const WS_URL = `ws://${HOST}:8080/ws`;
 
-const BACKEND_URL =
+export const BACKEND_URL =
   import.meta.env.VITE_API_URL ??
   (import.meta.env.PROD
     ? 'http://localhost:8080'
