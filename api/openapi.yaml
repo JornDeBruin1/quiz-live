@@ -13,6 +13,7 @@ tags:
   - name: games
   - name: quizzes
   - name: auth
+  - name: media
 
 paths:
   /api/games:
@@ -238,6 +239,36 @@ paths:
           description: Quiz niet gevonden
         '403':
           description: Dit onderdeel is van een andere host
+  /api/media:
+    post:
+      tags: [media]
+      operationId: uploadMedia
+      summary: Upload een afbeelding, audio- of videobestand
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Bestand opgeslagen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaResponse'
+        '400':
+          description: Leeg bestand of bestandstype niet toegestaan
+        '401':
+          description: Niet ingelogd
+        '413':
+          description: Bestand is te groot
+
   /api/auth/register:
     post:
       tags: [auth]
@@ -297,6 +328,15 @@ components:
         type: string
 
   schemas:
+    MediaResponse:
+      type: object
+      required: [mediaType, mediaUrl]
+      properties:
+        mediaType:
+          type: string
+        mediaUrl:
+          type: string
+
     GameState:
       type: string
       enum: [LOBBY, QUESTION_ACTIVE, QUESTION_ENDED, RESULTS_SHOWN, GAME_FINISHED]

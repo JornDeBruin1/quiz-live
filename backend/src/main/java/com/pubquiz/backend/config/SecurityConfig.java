@@ -55,6 +55,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/games/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/games/*/players", "/api/games/*/answer").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/games/*/players/session").permitAll()
+                        // geuploade media: het scherm stuurt geen token mee
+                        .requestMatchers(HttpMethod.GET, "/media/**").permitAll()
                         // alles wat overblijft is host-werk: ingelogd verplicht
                         .anyRequest().authenticated())
                 .addFilterBefore(new JwtAuthFilter(jwtService), UsernamePasswordAuthenticationFilter.class);
