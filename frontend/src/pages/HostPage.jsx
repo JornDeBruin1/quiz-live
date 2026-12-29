@@ -73,6 +73,7 @@ function HostPage() {
     }
 
     if (event.type === "ANSWERING_CLOSED") {
+      setGame(event.payload);
       setPhase("closed");
     }
 
