@@ -11,8 +11,8 @@ function FinalStandingsView({ standings }) {
       <h1>Eindstand</h1>
       <ol className="leaderboard">
         {top3.map((player) => (
-          <li key={player.name}>
-            <span className="name"><Avatar id={player.avatar} />{player.rank}. {player.name}</span>
+          <li key={player.name} style={{ counterSet: `rank ${player.rank}` }}>
+            <span className="name"><Avatar id={player.avatar} />{player.name}</span>
             <span>{player.score} punten</span>
           </li>
         ))}

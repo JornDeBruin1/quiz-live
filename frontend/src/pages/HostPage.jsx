@@ -173,6 +173,11 @@ function HostPage() {
         <p role="status">Verbinding verbroken. Opnieuw verbinden...</p>
       )}
       <p className="game-code">Gamecode: {game.gameCode}</p>
+      <p>
+        <a href={`/screen/${game.gameCode}`} target="_blank" rel="noreferrer" className="button-link">
+          Open groot scherm
+        </a>
+      </p>
       <h2>Spelers ({game.players.length})</h2>
       <ul className="player-list">
         {game.players.map((player) => (
