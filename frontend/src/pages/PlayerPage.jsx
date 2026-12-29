@@ -53,6 +53,7 @@ function PlayerPage() {
         <PlayerGame
           gameCode={session.gameCode}
           playerName={session.player.name}
+          avatar={session.player.avatar}
           playerToken={session.player.token}
           onInvalidSession={handleInvalidSession}
           onLeave={handleLeave}

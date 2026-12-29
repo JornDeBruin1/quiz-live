@@ -50,7 +50,7 @@ public class GameController implements GamesApi {
             String code,
             JoinGameRequest joinGameRequest
     ) {
-        Player player = gameService.addPlayer(code, joinGameRequest.getName());
+        Player player = gameService.addPlayer(code, joinGameRequest.getName(), joinGameRequest.getAvatar());
 
         if (player == null) {
             return ResponseEntity.notFound().build();

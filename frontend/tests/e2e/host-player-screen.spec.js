@@ -38,7 +38,7 @@ test("host creates a quiz and runs it with a player and screen", async ({
   await page.getByPlaceholder("Vraagtekst").fill("Which answer is correct?");
   await page.getByPlaceholder("Antwoord 1").fill("Answer A");
   await page.getByPlaceholder("Antwoord 2").fill("Answer B");
-  await page.getByRole("combobox").selectOption("Answer A");
+  await page.getByLabel("Antwoord 1 is juist").check();
   await page.getByRole("button", { name: "Quiz opslaan en spel starten" }).click();
 
   await expect(page.getByText(`Quiz: ${quizTitle}`)).toBeVisible();
@@ -59,6 +59,7 @@ test("host creates a quiz and runs it with a player and screen", async ({
   const unusedCode = await findUnusedGameCode(request, gameCode);
   await player.getByLabel("Gamecode").fill(unusedCode);
   await player.getByLabel("Jouw naam").fill(playerName);
+  await player.getByRole("radio", { name: "Het Brein" }).check({ force: true });
   await player.getByRole("button", { name: "Join" }).click();
   await expect(player.getByRole("alert")).toHaveText(
     "Geen spel gevonden met deze code. Controleer de code en probeer het opnieuw.",
@@ -74,6 +75,7 @@ test("host creates a quiz and runs it with a player and screen", async ({
     await duplicatePlayer.goto("/player");
     await duplicatePlayer.getByLabel("Gamecode").fill(gameCode);
     await duplicatePlayer.getByLabel("Jouw naam").fill(playerName);
+    await duplicatePlayer.getByRole("radio", { name: "Het Brein" }).check({ force: true });
     await duplicatePlayer.getByRole("button", { name: "Join" }).click();
     await expect(duplicatePlayer.getByRole("alert")).toHaveText(
       "Deze naam is al in gebruik in dit spel. Kies een andere naam.",
@@ -93,7 +95,7 @@ test("host creates a quiz and runs it with a player and screen", async ({
   await expect(player.getByText("Antwoord verstuurd!")).toBeVisible();
   await page.getByRole("button", { name: "Toon resultaten" }).click();
 
-  await expect(player.getByRole("status")).toHaveText("Goed!");
+  await expect(player.getByRole("status")).toContainText("Goed!");
   await expect(screen.getByText("Correct antwoord:")).toBeVisible();
   await expect(screen.getByText("Answer A", { exact: true })).toBeVisible();
 

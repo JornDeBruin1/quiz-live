@@ -1,3 +1,4 @@
+import Avatar from "./Avatar";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { sortStandings } from "../utils/standings";
 
@@ -45,7 +46,7 @@ function Leaderboard({ gameCode, players, limit = 5 }) {
     <ol className="leaderboard">
       {rows.map((player) => (
         <li key={player.name} ref={(el) => nodes.current.set(player.name, el)}>
-          <span className="name">{player.name}</span>
+          <span className="name"><Avatar id={player.avatar} />{player.name}</span>
           <span>{player.score} punten</span>
         </li>
       ))}

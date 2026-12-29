@@ -414,6 +414,9 @@ components:
       type: object
       required: [name, score]
       properties:
+        avatar:
+          type: string
+          nullable: true
         lastPoints:
           type: integer
         name:
@@ -468,6 +471,10 @@ components:
       type: object
       required: [name]
       properties:
+        avatar:
+          type: string
+          maxLength: 40
+          pattern: '^[a-z0-9-]+$'
         name:
           type: string
           pattern: '.*\S.*'
@@ -658,6 +665,9 @@ components:
       type: object
       required: [name, score, token]
       properties:
+        avatar:
+          type: string
+          nullable: true
         name:
           type: string
         score:

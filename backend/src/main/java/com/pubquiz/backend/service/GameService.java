@@ -73,6 +73,11 @@ public class GameService {
     // aan het einde van de transactie vanzelf opgeslagen, een aparte save() is niet nodig.
     @Transactional
     public Player addPlayer(String gameCode, String playerName) {
+        return addPlayer(gameCode, playerName, null);
+    }
+
+    @Transactional
+    public Player addPlayer(String gameCode, String playerName, String avatar) {
         Game game = gameRepository.findForUpdate(gameCode).orElse(null);
         
         if (game == null) {
@@ -89,6 +94,7 @@ public class GameService {
         }
 
         Player player = new Player(cleanName);
+        player.setAvatar(avatar);
         game.addPlayer(player);
 
         broadcast(gameCode, "PLAYER_JOINED", game);

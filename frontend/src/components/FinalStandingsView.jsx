@@ -1,3 +1,4 @@
+import Avatar from "./Avatar";
 import Confetti from "./Confetti";
 import { rankPlayers } from "../utils/standings";
 
@@ -11,7 +12,7 @@ function FinalStandingsView({ standings }) {
       <ol className="leaderboard">
         {top3.map((player) => (
           <li key={player.name}>
-            <span className="name">{player.rank}. {player.name}</span>
+            <span className="name"><Avatar id={player.avatar} />{player.rank}. {player.name}</span>
             <span>{player.score} punten</span>
           </li>
         ))}

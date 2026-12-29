@@ -11,11 +11,11 @@ export function getGame(gameCode) {
   return request(`/games/${gameCode}`);
 }
 
-export async function joinGame(gameCode, playerName) {
+export async function joinGame(gameCode, playerName, avatar) {
   try {
     return await request(`/games/${gameCode}/players`, {
       method: "POST",
-      body: { name: playerName },
+      body: { name: playerName, avatar },
     });
   } catch (error) {
     if (error instanceof ApiError) {

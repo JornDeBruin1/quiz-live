@@ -1,3 +1,4 @@
+import Avatar from "./Avatar";
 import { QRCodeSVG } from "qrcode.react";
 
 function LobbyView({ gameCode, players }) {
@@ -12,7 +13,7 @@ function LobbyView({ gameCode, players }) {
       <h2>Spelers ({players.length})</h2>
       <ul className="player-list">
         {players.map((player) => (
-          <li key={player.name}>{player.name}</li>
+          <li key={player.name}><Avatar id={player.avatar} />{player.name}</li>
         ))}
       </ul>
     </div>

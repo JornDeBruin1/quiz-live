@@ -36,7 +36,7 @@ test("restores the player through a question, answer, and results after refresh"
       data: {
         text: "Which answer is correct?",
         answers: ["Answer A", "Answer B"],
-        correctAnswer: "Answer A",
+        correctAnswers: ["Answer A"],
       },
     },
   );
@@ -59,6 +59,7 @@ test("restores the player through a question, answer, and results after refresh"
   await page.goto("/player");
   await page.getByLabel("Gamecode").fill(gameCode);
   await page.getByLabel("Jouw naam").fill(`E2E-${Date.now()}`);
+  await page.getByRole("radio", { name: "Het Brein" }).check({ force: true });
   await page.getByRole("button", { name: "Join" }).click();
 
   const answers = page.locator("button.answer-option");

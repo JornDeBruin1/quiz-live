@@ -1,0 +1,23 @@
+// Plaatjes staan in public/avatars
+export const AVATARS = [
+  { id: "de-bierkenner", name: "De Bierkenner" },
+  { id: "de-boekenwurm", name: "De Boekenwurm" },
+  { id: "de-betweter", name: "De Betweter" },
+  { id: "de-bitterbal", name: "De Bitterbal" },
+  { id: "de-kaasplank", name: "De Kaasplank" },
+  { id: "de-koffieleut", name: "De Koffieleut" },
+  { id: "de-kroegtijger", name: "De Kroegtijger" },
+  { id: "de-kroket", name: "De Kroket" },
+  { id: "de-muziekheld", name: "De Muziekheld" },
+  { id: "de-speurneus", name: "De Speurneus" },
+  { id: "de-wereldreiziger", name: "De Wereldreiziger" },
+  { id: "de-geluksvogel", name: "De Geluksvogel" },
+  { id: "de-professor", name: "De Professor" },
+  { id: "de-sportkenner", name: "De Sportkenner" },
+  { id: "de-filmfanaat", name: "De Filmfanaat" },
+  { id: "het-brein", name: "Het Brein" },
+  { id: "het-frietje", name: "Het Frietje" },
+  { id: "de-karaokeheld", name: "De Karaokeheld" },
+  { id: "de-nachtuil", name: "De Nachtuil" },
+  { id: "de-wijnkenner", name: "De Wijnkenner" },
+];

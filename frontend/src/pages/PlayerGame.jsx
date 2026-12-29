@@ -1,3 +1,4 @@
+import Avatar from "../components/Avatar";
 import { useEffect } from "react";
 import ConnectionStatus from "../components/ConnectionStatus";
 import { clearPlayerSession } from "../api/playerSession";
@@ -7,7 +8,7 @@ import PlayerResultView from "../components/PlayerResultView";
 import PlayerAnsweredView from "../components/PlayerAnsweredView";
 import PlayerQuestionView from "../components/PlayerQuestionView";
 
-function PlayerGame({ gameCode, playerName, playerToken, onInvalidSession, onLeave }) {
+function PlayerGame({ gameCode, playerName, avatar, playerToken, onInvalidSession, onLeave }) {
   const {
     currentQuestion,
     selectedAnswers,
@@ -88,6 +89,8 @@ function PlayerGame({ gameCode, playerName, playerToken, onInvalidSession, onLea
   if (!currentQuestion) {
     return (
       <div className="player-game">
+        <div className="my-avatar"><Avatar id={avatar} /></div>
+        <p><strong>{playerName}</strong></p>
         <p>Wachten tot de host de quiz start...</p>
       </div>
     );

@@ -1,3 +1,4 @@
+import Avatar from "../components/Avatar";
 import { useCallback, useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import useGameSocket from "../useGameSocket";
@@ -176,7 +177,7 @@ function HostPage() {
       <ul className="player-list">
         {game.players.map((player) => (
           <li key={player.name}>
-            {player.name} — {player.score} punten
+            <Avatar id={player.avatar} />{player.name} — {player.score} punten
             {(phase === "idle" || phase === "results") && (
               <button type="button" className="secondary remove-player" disabled={busy}
                 onClick={() => window.confirm(`${player.name} verwijderen?`)

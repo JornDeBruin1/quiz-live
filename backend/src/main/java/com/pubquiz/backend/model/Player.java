@@ -41,6 +41,17 @@ public class Player {
         this.name = name;
     }
 
+    // Naam van het plaatje in de frontend, bijv. "het-brein"
+    private String avatar;
+
+    public String getAvatar() {
+        return avatar;
+    }
+
+    public void setAvatar(String avatar) {
+        this.avatar = avatar;
+    }
+
     public String getName() {
         return name;
     }

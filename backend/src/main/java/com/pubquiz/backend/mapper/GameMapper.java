@@ -66,6 +66,7 @@ public class GameMapper {
     public PlayerResponse toPlayerResponse(Player player) {
         return new PlayerResponse()
                 .name(player.getName())
+                .avatar(player.getAvatar())
                 .lastPoints(player.getLastPoints())
                 .score(player.getScore());
     }
@@ -73,6 +74,7 @@ public class GameMapper {
     public JoinPlayerResponse toJoinPlayerResponse(Player player) {
         return new JoinPlayerResponse()
                 .name(player.getName())
+                .avatar(player.getAvatar())
                 .score(player.getScore())
                 .token(player.getToken());
     }

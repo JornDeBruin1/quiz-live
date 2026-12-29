@@ -630,3 +630,13 @@ button:not(:disabled):active, .button-link:active, .back-link:active { transform
 .result-points { font-size: 1.5rem; font-weight: 800; }
 
 .leave-game { display: block; margin: var(--space-6, 2rem) auto 0; padding: var(--space-2) var(--space-4); background: transparent; color: var(--color-text); border: 0; text-decoration: underline; opacity: 0.7; }
+
+.avatar { width: 2.5rem; height: 2.5rem; margin-right: var(--space-2); vertical-align: middle; }
+.avatar-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+.avatar-picker legend { margin-bottom: var(--space-2); font-weight: 700; }
+.avatar-picker label { position: relative; padding: 0.25rem; border: 3px solid transparent; border-radius: 1rem; cursor: pointer; }
+.avatar-picker input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.avatar-picker .avatar { display: block; width: 100%; height: auto; margin: 0; }
+.avatar-picker label:has(:checked) { border-color: var(--color-accent); background: var(--color-surface); }
+.avatar-picker label:has(:focus-visible) { outline: 3px solid var(--color-accent); }
+.my-avatar .avatar { width: 9rem; height: 9rem; margin: 0; }
