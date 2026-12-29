@@ -1,5 +1,6 @@
 package com.pubquiz.backend.controller;
 
+import com.pubquiz.backend.api.model.AvatarsResponse;
 import com.pubquiz.backend.api.GamesApi;
 import com.pubquiz.backend.api.model.AnswerRequest;
 import com.pubquiz.backend.api.model.CreateGameRequest;
@@ -57,6 +58,17 @@ public class GameController implements GamesApi {
         }
 
         return ResponseEntity.ok(gameMapper.toJoinPlayerResponse(player));
+    }
+
+    @Override
+    public ResponseEntity<AvatarsResponse> getAvatars(String code, String name) {
+        var avatars = gameService.getAvatars(code, name);
+        if (avatars == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(new AvatarsResponse()
+                .taken(avatars.taken())
+                .nameTaken(avatars.nameTaken()));
     }
 
     @Override

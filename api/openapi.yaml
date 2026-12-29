@@ -100,6 +100,30 @@ paths:
         '409':
           description: Niet toegestaan tijdens een vraag
 
+  /api/games/{code}/avatars:
+    get:
+      tags: [games]
+      operationId: getAvatars
+      summary: Bezette avatars, en of een naam al in gebruik is
+      parameters:
+        - $ref: '#/components/parameters/GameCode'
+        - name: name
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvatarsResponse'
+        '404':
+          description: Spel niet gevonden
+        '410':
+          description: Spel is afgelopen
+
   /api/games/{code}/players/session:
     get:
       tags: [games]
@@ -466,6 +490,17 @@ components:
         quizId:
           type: string
           nullable: true
+
+    AvatarsResponse:
+      type: object
+      required: [taken, nameTaken]
+      properties:
+        taken:
+          type: array
+          items:
+            type: string
+        nameTaken:
+          type: boolean
 
     JoinGameRequest:
       type: object

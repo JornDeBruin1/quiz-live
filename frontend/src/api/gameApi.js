@@ -11,6 +11,19 @@ export function getGame(gameCode) {
   return request(`/games/${gameCode}`);
 }
 
+export async function getAvatars(gameCode, name) {
+  try {
+    return await request(`/games/${encodeURIComponent(gameCode)}/avatars?name=${encodeURIComponent(name)}`);
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (error.status === 404) throw new Error("Geen spel gevonden met deze code. Controleer de code en probeer het opnieuw.", { cause: error });
+      if (error.status === 410) throw new Error("Dit spel is al afgelopen.", { cause: error });
+      throw new Error("Kon niet meedoen. Probeer het zo opnieuw.", { cause: error });
+    }
+    throw error;
+  }
+}
+
 export async function joinGame(gameCode, playerName, avatar) {
   try {
     return await request(`/games/${gameCode}/players`, {
@@ -24,6 +37,9 @@ export async function joinGame(gameCode, playerName, avatar) {
       }
       if (error.status === 409) {
         throw new Error("Deze naam is al in gebruik in dit spel. Kies een andere naam.", {cause: error},);
+      }
+      if (error.status === 422) {
+        throw new Error("Deze avatar is net gekozen. Kies een andere.", { cause: error });
       }
       if (error.status === 410) {
         throw new Error("Dit spel is al afgelopen.", {cause: error},);

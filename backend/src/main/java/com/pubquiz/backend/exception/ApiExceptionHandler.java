@@ -40,6 +40,12 @@ public class ApiExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).build();
     }
 
+    // 422, want 409 betekent al "naam bezet"
+    @ExceptionHandler(AvatarTakenException.class)
+    public ResponseEntity<Void> avatarTaken() {
+        return ResponseEntity.status(422).build();
+    }
+
     @ExceptionHandler(InvalidQuestionException.class)
     public ResponseEntity<Void> invalidQuestion() {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();

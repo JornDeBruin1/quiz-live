@@ -55,7 +55,7 @@ public class SecurityConfig {
                         // spelers en scherm
                         .requestMatchers(HttpMethod.GET, "/api/games/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/games/*/players", "/api/games/*/answer").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/games/*/players/session").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/games/*/players/session", "/api/games/*/avatars").permitAll()
                         // geuploade media: het scherm stuurt geen token mee
                         .requestMatchers(HttpMethod.GET, "/media/**").permitAll()
                         // alles wat overblijft is host-werk: ingelogd verplicht

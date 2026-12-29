@@ -1,5 +1,6 @@
 package com.pubquiz.backend.service;
 
+import com.pubquiz.backend.exception.AvatarTakenException;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import com.pubquiz.backend.exception.ForbiddenException;
@@ -93,6 +94,11 @@ public class GameService {
             throw new PlayerNameTakenException();
         }
 
+        // "gast" is het reserve-icoon en mag vaker
+        if (avatar != null && !avatar.equals("gast") && takenAvatars(game).contains(avatar)) {
+            throw new AvatarTakenException();
+        }
+
         Player player = new Player(cleanName);
         player.setAvatar(avatar);
         game.addPlayer(player);
@@ -154,6 +160,29 @@ public class GameService {
         broadcast(gameCode, "QUESTION_STARTED", safeQuestion);
 
         return true;
+    }
+
+    // null als het spel niet bestaat
+    @Transactional
+    public Avatars getAvatars(String gameCode, String name) {
+        Game game = gameRepository.findForUpdate(gameCode).orElse(null);
+        if (game == null) {
+            return null;
+        }
+        if (game.getGameState().equals("GAME_FINISHED")) {
+            throw new GameFinishedException();
+        }
+        return new Avatars(takenAvatars(game), game.hasPlayerNamed(name.trim()));
+    }
+
+    private List<String> takenAvatars(Game game) {
+        return game.getPlayers().stream()
+                .map(Player::getAvatar)
+                .filter(avatar -> avatar != null && !avatar.equals("gast"))
+                .toList();
+    }
+
+    public record Avatars(List<String> taken, boolean nameTaken) {
     }
 
     // false als het spel of de speler niet bestaat

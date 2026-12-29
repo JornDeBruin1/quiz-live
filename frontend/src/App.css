@@ -669,3 +669,14 @@ button:not(:disabled):active, .button-link:active, .back-link:active { transform
 .screen-page .player-list li { text-align: center; font-size: var(--font-size-lg); font-weight: 700; }
 .screen-page .leaderboard li { align-items: center; }
 .screen-page .leaderboard .name { display: flex; align-items: center; }
+
+/* Avatar kiezen als tweede stap: groot, bezette grijs, knoppen blijven in beeld */
+.join-screen .avatar-picker { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+.avatar-picker label.taken { cursor: not-allowed; opacity: 0.25; filter: grayscale(1); }
+.picker-actions { position: sticky; bottom: 0; display: flex; gap: var(--space-2); padding: var(--space-3) 0 calc(var(--space-3) + env(safe-area-inset-bottom, 0px)); background: var(--color-bg); }
+.picker-actions button { margin: 0; }
+.picker-actions button[type="submit"] { flex: 1; }
+.avatar-guest { display: inline-grid; place-items: center; border-radius: 50%; background: var(--color-surface); border: 2px solid var(--color-border); font-size: 1.4rem; line-height: 1; }
+.screen-page .avatar-guest { font-size: 3.5rem; }
+.screen-page .player-list .avatar-guest { display: grid; font-size: 5rem; }
+.my-avatar .avatar-guest { font-size: 5rem; }

@@ -59,8 +59,9 @@ test("restores the player through a question, answer, and results after refresh"
   await page.goto("/player");
   await page.getByLabel("Gamecode").fill(gameCode);
   await page.getByLabel("Jouw naam").fill(`E2E-${Date.now()}`);
-  await page.getByRole("radio", { name: "Het Brein" }).check({ force: true });
   await page.getByRole("button", { name: "Join" }).click();
+  await page.getByRole("radio", { name: "Het Brein" }).check({ force: true });
+  await page.getByRole("button", { name: "Meedoen" }).click();
 
   const answers = page.locator("button.answer-option");
   await expect(answers.first()).toBeVisible();

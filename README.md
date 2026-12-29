@@ -36,7 +36,7 @@ The project is built as a learning project to explore modern frontend and backen
 * Result screen with the correct answer and a live leaderboard after every question
 * Ownership checks: only the owner of a quiz or game can use it as host
 * Light and dark theme with a manual switch
-* Players pick one of 20 avatars when joining; shown in the lobby, standings and host page
+* After entering code and name, players pick one of 20 avatars (each only once; players after the 20th get a dice icon); shown in the lobby, standings and host page
 * Estimate questions: players type a number; closest gets 1000 points, then 750, 500, 250; an optional margin gives 0 points to guesses further off
 * Joker: twice per game a player can double their points for a round (consecutive questions in the same category), chosen on the round's first question
 * Confetti at the final standings

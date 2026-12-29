@@ -138,6 +138,14 @@ class CategoryAndPlayerTest {
         assertThat(player.getJokersLeft()).isZero();
     }
 
+    @Test
+    void avatar_canOnlyBeTakenOnce() {
+        gameService.addPlayer(CODE, "Sam", "het-brein");
+
+        assertThatThrownBy(() -> gameService.addPlayer(CODE, "Kim", "het-brein"))
+                .isInstanceOf(com.pubquiz.backend.exception.AvatarTakenException.class);
+    }
+
     private void next() {
         gameService.startNextQuestion(CODE, HOST);
     }
