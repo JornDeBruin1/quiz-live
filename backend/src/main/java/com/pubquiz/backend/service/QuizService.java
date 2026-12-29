@@ -1,5 +1,6 @@
 package com.pubquiz.backend.service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import com.pubquiz.backend.api.model.AddQuestionRequest;
 import com.pubquiz.backend.exception.ForbiddenException;
@@ -80,6 +81,10 @@ public class QuizService {
             throw new InvalidQuestionException();
         }
 
+        if (answers.size() < 2) {
+            throw new InvalidQuestionException();
+        }
+
         Question question = new Question(UUID.randomUUID().toString(), text, answers, correctAnswers.get(0));
         question.setCorrectAnswers(correctAnswers);
         if (order) question.setType("ORDER");
@@ -116,6 +121,12 @@ public class QuizService {
     private Question toQuestion(AddQuestionRequest request) {
         List<String> answers = request.getAnswers();
         List<String> correct = request.getCorrectAnswers();
+        boolean estimate = Boolean.TRUE.equals(request.getEstimate());
+        if (estimate ? answers.size() != 1 || !answers.equals(correct)
+                        || GameService.toNumber(answers.get(0)) == null
+                : answers.size() < 2) {
+            throw new InvalidQuestionException();
+        }
         if (correct.isEmpty() || !answers.containsAll(correct)
                 || correct.stream().distinct().count() != correct.size()
                 || (request.getMediaType() == null) != (request.getMediaUrl() == null)) {
@@ -125,6 +136,17 @@ public class QuizService {
                 new ArrayList<>(answers), correct.get(0));
         question.setCorrectAnswers(correct);
         if (Boolean.TRUE.equals(request.getOrder())) question.setType("ORDER");
+        if (estimate) {
+            question.setType("ESTIMATE");
+            String margin = request.getMargin();
+            if (margin != null) {
+                BigDecimal value = GameService.toNumber(margin);
+                if (value == null || value.signum() < 0) {
+                    throw new InvalidQuestionException();
+                }
+                question.setMargin(margin);
+            }
+        }
         question.setMedia(request.getMediaType(), request.getMediaUrl());
         question.setCategory(request.getCategory(), request.getCategoryImage());
         return question;

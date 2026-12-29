@@ -29,6 +29,22 @@ public class Question {
     protected Question() {
     }
 
+    // Schattingsvraag: zoveel mag je ernaast zitten; null = geen grens
+    private String margin;
+
+    public String getMargin() {
+        return margin;
+    }
+
+    public void setMargin(String margin) {
+        this.margin = margin;
+    }
+
+    // Schattingsvraag: het ene "antwoord" is het juiste getal
+    public boolean isEstimate() {
+        return "ESTIMATE".equals(type);
+    }
+
     public boolean isOrder() {
         return "ORDER".equals(type);
     }
@@ -106,6 +122,7 @@ public class Question {
     }
 
     public List<String> getDisplayAnswers(String gameCode) {
+        if (isEstimate()) return List.of(); // anders verraadt de knop het antwoord
         if (!isOrder()) return answers;
         List<String> mixed = new java.util.ArrayList<>(answers);
         java.util.Collections.shuffle(mixed, new java.util.Random((gameCode + id).hashCode()));

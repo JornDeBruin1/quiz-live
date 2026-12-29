@@ -106,7 +106,8 @@ public class GameController implements GamesApi {
         boolean success = gameService.submitAnswer(
             code,
             answerRequest.getPlayerToken(),
-            answerRequest.getAnswers()
+            answerRequest.getAnswers(),
+            Boolean.TRUE.equals(answerRequest.getJoker())
         );
 
         if (!success) {

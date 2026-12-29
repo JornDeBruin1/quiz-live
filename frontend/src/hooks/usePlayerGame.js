@@ -14,6 +14,7 @@ function usePlayerGame(gameCode, playerToken, onInvalidSession) {
   const [finalStandings, setFinalStandings] = useState(null);
   const [hasAnswered, setHasAnswered] = useState(false);
   const [categoryIntro, setCategoryIntro] = useState(null);
+  const [jokersLeft, setJokersLeft] = useState(0);
   const [restoring, setRestoring] = useState(true);
   const [restoreError, setRestoreError] = useState(null);
   const readyRef = useRef(false);
@@ -21,6 +22,7 @@ function usePlayerGame(gameCode, playerToken, onInvalidSession) {
   const recoveryIdRef = useRef(0);
   const applySnapshot = useCallback((snapshot) => {
   setCurrentQuestion(snapshot.currentQuestion);
+  setJokersLeft(snapshot.jokersLeft ?? 0);
   setSelectedAnswers(snapshot.selectedAnswers);
   setHasAnswered(snapshot.hasAnswered);
   setQuestionResult(snapshot.questionResult);
@@ -109,14 +111,15 @@ const handleSocketEvent = useCallback((event) => {
 
 const socketConnected = useGameSocket(gameCode, handleSocketEvent, restoreSession);
 
-  async function handleAnswer(answers) {
+  async function handleAnswer(answers, joker = false) {
   if (!readyRef.current || hasAnswered || questionResult || answeringClosed) return;
 
   setSelectedAnswers(answers);
   setHasAnswered(true);
 
     try {
-      await submitAnswer(gameCode, playerToken, answers);
+      await submitAnswer(gameCode, playerToken, answers, joker);
+      if (joker) setJokersLeft((left) => left - 1);
     } catch (error) {
       // De server weigert bijvoorbeeld een antwoord na de deadline,
       // of de verbinding is weg. Zo weet de speler dat het niet telde.
@@ -140,6 +143,7 @@ const socketConnected = useGameSocket(gameCode, handleSocketEvent, restoreSessio
     handleAnswer,
     socketConnected,
     categoryIntro,
+    jokersLeft,
   };
 }
 

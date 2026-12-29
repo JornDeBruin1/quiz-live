@@ -49,13 +49,45 @@ public class Player {
         return score;
     }
 
+    // Punten van de laatste vraag (Integer: oude rijen zijn leeg)
+    private Integer lastPoints;
+
+    public int getLastPoints() {
+        return lastPoints == null ? 0 : lastPoints;
+    }
+
     public void addScore(int points) {
         this.score += points;
+        this.lastPoints = getLastPoints() + points;
     }
 
     @JsonIgnore
     public String getToken() {
         return token;
+    }
+
+    // Vraagnummer waarop de joker is ingezet; null = nog niet gebruikt
+    private Integer jokerIndex;
+
+    @JsonIgnore
+    public Integer getJokerIndex() {
+        return jokerIndex;
+    }
+
+    public static final int MAX_JOKERS = 2;
+
+    // Integer: oude rijen zijn leeg
+    private Integer jokersUsed;
+
+    @JsonIgnore
+    public int getJokersLeft() {
+        return MAX_JOKERS - (jokersUsed == null ? 0 : jokersUsed);
+    }
+
+    // Alleen de laatste ronde bewaren is genoeg: een eerdere ronde is dan al voorbij
+    public void useJoker(int questionIndex) {
+        jokerIndex = questionIndex;
+        jokersUsed = MAX_JOKERS - getJokersLeft() + 1;
     }
 
     // Een antwoord per regel
@@ -73,5 +105,6 @@ public class Player {
 
     public void clearSubmittedAnswers() {
         this.submittedAnswers = null;
+        this.lastPoints = null;
     }
 }

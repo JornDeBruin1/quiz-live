@@ -38,6 +38,8 @@ public class Game {
     private String ownerId;
     // Vraagnummer waarvan het categoriescherm al getoond is (Integer: oude rijen zijn leeg)
     private Integer introIndex;
+    // Is de huidige vraag de eerste van een ronde? Alleen dan mag de joker
+    private Boolean roundStart;
 
     // Bijhouden wie er al geantwoord heeft op de huidige vraag,
     // zodat niemand twee keer kan antwoorden
@@ -107,6 +109,14 @@ public class Game {
         players.forEach(Player::clearSubmittedAnswers);
         questionStartTime = System.currentTimeMillis();
         questionDeadline = questionStartTime + (durationSeconds * 1000L);
+    }
+
+    public boolean isRoundStart() {
+        return Boolean.TRUE.equals(roundStart);
+    }
+
+    public void setRoundStart(boolean value) {
+        roundStart = value;
     }
 
     public boolean isIntroShown(int index) {

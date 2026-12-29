@@ -586,3 +586,45 @@ button:not(:disabled):active, .button-link:active, .back-link:active { transform
 .quiz-list li > .quiz-actions > * { display: inline-flex; align-items: center; justify-content: center; width: 100%; }
 .quiz-actions .quiz-edit { color: var(--color-text); font-weight: 700; text-decoration: none; border: 2px solid var(--color-border); border-radius: 999px; }
 @media (hover: hover) { .quiz-actions .quiz-edit:hover { border-color: var(--color-accent); } }
+
+.confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 20; }
+.confetti span { position: absolute; top: -1rem; width: 0.6rem; height: 1rem; opacity: 0; animation: fall linear 3; }
+@keyframes fall { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 1; transform: translateY(110vh) rotate(720deg); } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+
+/* Joker: een speelkaart die rechtop springt en goud kleurt als je hem inzet */
+.joker {
+  position: relative; box-sizing: border-box; display: flex; align-items: center; gap: var(--space-4);
+  width: 100%; margin: 0 0 var(--space-4); padding: var(--space-3) var(--space-4);
+  text-align: left; cursor: pointer; color: var(--color-text); background: var(--color-surface);
+  border: 2px solid #e0a800; border-radius: 2rem; transition: background-color 0.2s, color 0.2s;
+}
+.joker input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.joker:focus-within { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+.joker-card {
+  flex: none; display: grid; place-items: center; width: 2.4rem; height: 3.3rem;
+  font-size: 1.15rem; font-weight: 900; color: #2b1d00; background: #ffd451;
+  border: 3px solid #fff6d6; border-radius: 0.4rem; transform: rotate(-9deg);
+  transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.joker-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.joker-text strong { font-size: 1.1rem; }
+.joker-text small { font-size: 0.85rem; opacity: 0.8; }
+.joker-switch { flex: none; width: 3rem; height: 1.7rem; border: 2px solid currentColor; border-radius: 999px; position: relative; }
+.joker-switch::after { content: ""; position: absolute; top: 0.2rem; left: 0.2rem; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: currentColor; transition: transform 0.2s; }
+.joker:has(input:checked) { color: #2b1d00; background: #ffd451; }
+.joker:has(input:checked) .joker-card { background: #fff6d6; transform: rotate(0) scale(1.1); }
+.joker:has(input:checked) .joker-switch::after { transform: translateX(1.3rem); }
+@media (prefers-reduced-motion: reduce) { .joker, .joker-card, .joker-switch::after { transition: none; } }
+
+/* Resultaat op de telefoon: grote banner met icoon, daaronder kaarten */
+.result-view .result-banner { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-4); padding: var(--space-6, 2rem) var(--space-4); border-radius: 1.25rem; animation: pop 0.35s ease-out; }
+.result-icon { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; font-size: 2.5rem; line-height: 1; border-radius: 50%; background: rgb(255 255 255 / 0.2); }
+.result-card { display: flex; flex-direction: column; align-items: center; margin: 0; padding: var(--space-3); background: var(--color-surface); border: 2px solid var(--color-border); border-radius: 1rem; }
+.result-card strong { font-size: 1.6rem; overflow-wrap: anywhere; }
+.result-stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-top: var(--space-3); }
+.result-wait { margin-top: var(--space-4); animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pop { from { transform: scale(0.85); opacity: 0; } }
+@keyframes pulse { 50% { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .result-view .result-banner, .result-wait { animation: none; } }
+.result-points { font-size: 1.5rem; font-weight: 800; }

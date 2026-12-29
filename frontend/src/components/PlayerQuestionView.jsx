@@ -1,7 +1,21 @@
 import { useState } from "react";
 import OrderAnswers from "./OrderAnswers";
 
-function PlayerQuestionView({ currentQuestion, onAnswer }) {
+function PlayerQuestionView({ currentQuestion, onAnswer: send, jokersLeft }) {
+  const [useJoker, setUseJoker] = useState(false);
+  const [guess, setGuess] = useState("");
+  const onAnswer = (answers) => send(answers, useJoker);
+  const joker = jokersLeft > 0 && currentQuestion.jokerAllowed && (
+    <label className="joker">
+      <input type="checkbox" role="switch" checked={useJoker} onChange={(e) => setUseJoker(e.target.checked)} />
+      <span className="joker-card" aria-hidden="true">×2</span>
+      <span className="joker-text">
+        <strong>{useJoker ? "Joker ingezet" : "Joker inzetten"}</strong>
+        <small>{useJoker ? "Dubbele punten deze ronde" : `Dubbele punten deze ronde, nog ${jokersLeft} over`}</small>
+      </span>
+      <span className="joker-switch" aria-hidden="true" />
+    </label>
+  );
   const [picked, setPicked] = useState([]);
   const multiple = currentQuestion.multiple;
 
@@ -13,10 +27,25 @@ function PlayerQuestionView({ currentQuestion, onAnswer }) {
     );
   }
 
+  if (currentQuestion.estimate) {
+    return (
+      <div className="player-game">
+        <h2>{currentQuestion.text}</h2>
+        {joker}
+        <input type="text" inputMode="decimal" aria-label="Jouw schatting" placeholder="Jouw schatting"
+          value={guess} onChange={(e) => setGuess(e.target.value)} />
+        <button onClick={() => onAnswer([guess.trim()])} disabled={!/^-?\d+([.,]\d+)?$/.test(guess.trim())}>
+          Verstuur
+        </button>
+      </div>
+    );
+  }
+
   if (currentQuestion.order) {
     return (
       <div className="player-game">
         <h2>{currentQuestion.text}</h2>
+        {joker}
         <OrderAnswers answers={currentQuestion.answers} onAnswer={onAnswer} />
       </div>
     );
@@ -25,6 +54,7 @@ function PlayerQuestionView({ currentQuestion, onAnswer }) {
   return (
     <div className="player-game">
       <h2>{currentQuestion.text}</h2>
+      {joker}
       {multiple && <p>Meerdere antwoorden mogelijk</p>}
       <div className="answers">
         {currentQuestion.answers.map((answer) => (

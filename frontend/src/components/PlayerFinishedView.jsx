@@ -1,3 +1,4 @@
+import Confetti from "./Confetti";
 import { rankPlayers } from "../utils/standings";
 
 function PlayerFinishedView({ playerName, standings, onLeave }) {
@@ -7,6 +8,7 @@ function PlayerFinishedView({ playerName, standings, onLeave }) {
 
   return (
     <div className="player-game">
+      <Confetti />
       <h1>Quiz afgelopen!</h1>
       <ol className="leaderboard">
         {top3.map((player) => (

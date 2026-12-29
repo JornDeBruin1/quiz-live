@@ -69,9 +69,30 @@ function QuestionEditor({
       </button>
       <label>
         <input type="checkbox" checked={question.order}
-          onChange={(e) => onOrderChange(e.target.checked)} />
+          onChange={(e) => {
+            if (question.estimate) onChange({ estimate: false, answers: ["", "", "", ""], correct: [] });
+            onOrderChange(e.target.checked);
+          }} />
         Volgordevraag
       </label>
+      <label>
+        <input type="checkbox" checked={question.estimate}
+          onChange={(e) => onChange({
+            estimate: e.target.checked, order: false, correct: [],
+            answers: e.target.checked ? [""] : ["", "", "", ""],
+          })} />
+        Schattingsvraag
+      </label>
+      {question.estimate ? (
+        <>
+          <input type="text" inputMode="decimal" placeholder="Het juiste getal"
+            value={question.answers[0]} onChange={(e) => onAnswerChange(0, e.target.value)} />
+          <input type="text" inputMode="decimal" aria-label="Marge"
+            placeholder="Marge, bijv. 10 = 10 te hoog of te laag mag (niet verplicht)"
+            value={question.margin} onChange={(e) => onChange({ margin: e.target.value })} />
+        </>
+      ) : (
+        <>
       <p>{question.order ? "Vul in de juiste volgorde in" : "Vink de juiste antwoorden aan"}</p>
       {question.answers.map((answer, aIndex) => (
         <div key={aIndex} className="answer-row">
@@ -91,6 +112,8 @@ function QuestionEditor({
           />
         </div>
       ))}
+        </>
+      )}
 
       {canRemove && <button onClick={onRemove}>Verwijder vraag</button>}
     </div>

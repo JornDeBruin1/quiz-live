@@ -8,7 +8,7 @@ const MAX_FILE_BYTES = 50 * 1024 * 1024;
 let nextId = 0;
 
 function emptyQuestion() {
-  return { id: nextId++, file: null, text: "", answers: ["", "", "", ""], correct: [], order: false,
+  return { id: nextId++, file: null, text: "", answers: ["", "", "", ""], correct: [], order: false, estimate: false, margin: "",
     category: "", categoryFile: null };
 }
 
@@ -98,6 +98,7 @@ function useQuizEditor(quizId) {
         return {
           ...q,
           order: false,
+          estimate: false,
           correct: [],
           answers: isTrueFalse ? ["", "", "", ""] : ["Waar", "Niet waar"],
         };
@@ -111,7 +112,7 @@ function useQuizEditor(quizId) {
     setQuestions(quiz.questions.map((q) => {
       const answers = [...q.answers];
       const isTrueFalse = answers.join() === "Waar,Niet waar";
-      while (!isTrueFalse && answers.length < 4) answers.push("");
+      while (!q.estimate && !isTrueFalse && answers.length < 4) answers.push("");
       return {
         ...emptyQuestion(),
         text: q.text,
@@ -121,6 +122,8 @@ function useQuizEditor(quizId) {
         categoryFile: q.categoryFile ?? null,
         answers,
         order: q.order === true,
+        estimate: q.estimate === true,
+        margin: q.margin ?? "",
         correct: q.order ? [] : q.correctAnswers.map((a) => answers.indexOf(a)).filter((i) => i >= 0),
         mediaType: q.mediaType ?? undefined,
         mediaUrl: q.mediaUrl ?? undefined,
@@ -148,8 +151,10 @@ function useQuizEditor(quizId) {
       text: q.text.trim(),
       answers: q.answers.map((a) => a.trim()).filter((a) => a !== ""),
       order: q.order,
+      estimate: q.estimate,
+      margin: q.estimate && q.margin.trim() ? q.margin.trim() : undefined,
       // correct bevat de nummers van de aangevinkte velden
-      correctAnswers: (q.order ? q.answers : q.correct.map((i) => q.answers[i]))
+      correctAnswers: (q.order || q.estimate ? q.answers : q.correct.map((i) => q.answers[i]))
         .map((a) => a.trim()).filter((a) => a !== ""),
     }));
   }
@@ -174,7 +179,13 @@ function useQuizEditor(quizId) {
       if (q.text === "") {
         return `Vraag ${n} heeft nog geen vraagtekst.`;
       }
-      if (q.answers.length < 2) {
+      if (q.estimate && !/^-?\d+([.,]\d+)?$/.test(q.answers[0] ?? "")) {
+        return `Vul bij vraag ${n} het juiste getal in.`;
+      }
+      if (q.margin && !/^\d+([.,]\d+)?$/.test(q.margin)) {
+        return `De marge bij vraag ${n} moet een getal van 0 of hoger zijn.`;
+      }
+      if (!q.estimate && q.answers.length < 2) {
         return `Vraag ${n} heeft minstens twee antwoorden nodig.`;
       }
       if (new Set(q.answers).size !== q.answers.length) {

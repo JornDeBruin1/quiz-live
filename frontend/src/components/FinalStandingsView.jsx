@@ -1,3 +1,4 @@
+import Confetti from "./Confetti";
 import { rankPlayers } from "../utils/standings";
 
 function FinalStandingsView({ standings }) {
@@ -5,6 +6,7 @@ function FinalStandingsView({ standings }) {
 
   return (
     <div className="screen-page">
+      <Confetti />
       <h1>Eindstand</h1>
       <ol className="leaderboard">
         {top3.map((player) => (

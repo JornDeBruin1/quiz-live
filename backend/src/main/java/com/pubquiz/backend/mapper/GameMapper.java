@@ -48,7 +48,9 @@ public class GameMapper {
                 .mediaType(question.getMediaType())
                 .mediaUrl(question.getMediaUrl())
                 .multiple(question.getCorrectAnswers().size() > 1)
-                .order(question.isOrder()));
+                .order(question.isOrder())
+                .estimate(question.isEstimate())
+                .jokerAllowed(game.isRoundStart()));
 
         if ("RESULTS_SHOWN".equals(game.getGameState())) {
             response.questionResult(new PlayerQuestionResult()
@@ -64,6 +66,7 @@ public class GameMapper {
     public PlayerResponse toPlayerResponse(Player player) {
         return new PlayerResponse()
                 .name(player.getName())
+                .lastPoints(player.getLastPoints())
                 .score(player.getScore());
     }
 
@@ -88,7 +91,9 @@ public class GameMapper {
                     .mediaType(session.currentQuestion().getMediaType())
                     .mediaUrl(session.currentQuestion().getMediaUrl())
                     .multiple(session.currentQuestion().getCorrectAnswers().size() > 1)
-                    .order(session.currentQuestion().isOrder());
+                    .order(session.currentQuestion().isOrder())
+                    .estimate(session.currentQuestion().isEstimate())
+                    .jokerAllowed(game.isRoundStart());
         }
 
         PlayerQuestionResult questionResult = null;
@@ -111,6 +116,7 @@ public class GameMapper {
                 .selectedAnswers(player.getSubmittedAnswers())
                 .currentQuestion(questionSnapshot)
                 .questionResult(questionResult)
-                .finalStandings(finalStandings);
+                .finalStandings(finalStandings)
+                .jokersLeft(player.getJokersLeft());
     }
 }

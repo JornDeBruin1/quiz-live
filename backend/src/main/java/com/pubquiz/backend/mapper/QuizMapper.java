@@ -20,6 +20,8 @@ public class QuizMapper {
         return new QuestionResponse()
                 .id(question.getId())
                 .order(question.isOrder())
+                .estimate(question.isEstimate())
+                .margin(question.getMargin())
                 .text(question.getText())
                 .category(question.getCategory())
                 .categoryImage(question.getCategoryImage())

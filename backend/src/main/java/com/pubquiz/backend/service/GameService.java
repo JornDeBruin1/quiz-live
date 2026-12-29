@@ -1,5 +1,7 @@
 package com.pubquiz.backend.service;
 
+import java.math.BigDecimal;
+import java.util.Comparator;
 import com.pubquiz.backend.exception.ForbiddenException;
 import com.pubquiz.backend.exception.GameFinishedException;
 import com.pubquiz.backend.exception.InvalidGameStateException;
@@ -127,7 +129,10 @@ public class GameService {
             return true;
         }
 
+        boolean roundStart = nextIndex == 0 || category == null
+                || !category.equals(getQuestionAt(game, nextIndex - 1).getCategory());
         game.startNextQuestion(QUESTION_DURATION_SECONDS);
+        game.setRoundStart(roundStart);
 
         QuestionForClient safeQuestion = new QuestionForClient(
                 question.getText(),
@@ -136,7 +141,9 @@ public class GameService {
                 question.getMediaType(),
                 question.getMediaUrl(),
                 question.getCorrectAnswers().size() > 1,
-                question.isOrder()
+                question.isOrder(),
+                question.isEstimate(),
+                roundStart
         );
         broadcast(gameCode, "QUESTION_STARTED", safeQuestion);
 
@@ -205,7 +212,15 @@ public class GameService {
         Question question = getQuestionAt(game, game.getCurrentQuestionIndex());
         QuestionResult result = new QuestionResult(
                 question.getCorrectAnswers(),
-                game.getPlayers()
+                game.getPlayers(),
+                question.isEstimate()
+                        ? answeredPlayers(game).stream()
+                                .sorted(Comparator.comparing(p -> distance(p, toNumber(question.getCorrectAnswer()))))
+                                .map(p -> new Guess(p.getName(), p.getSubmittedAnswers().get(0)
+                                        + (withinMargin(question, distance(p, toNumber(question.getCorrectAnswer())))
+                                                ? "" : " (buiten de marge)")))
+                                .toList()
+                        : List.of()
         );
         broadcast(gameCode, "QUESTION_ENDED", result);
 
@@ -219,6 +234,11 @@ public class GameService {
 
     @Transactional
     public boolean submitAnswer(String gameCode, String playerToken, List<String> answers) {
+        return submitAnswer(gameCode, playerToken, answers, false);
+    }
+
+    @Transactional
+    public boolean submitAnswer(String gameCode, String playerToken, List<String> answers, boolean joker) {
         Game game = gameRepository.findForUpdate(gameCode).orElse(null);
 
         if (game == null || !game.getGameState().equals("QUESTION_ACTIVE")) {
@@ -239,8 +259,10 @@ public class GameService {
                 || answers == null
                 || answers.isEmpty()
                 || answers.stream().distinct().count() != answers.size()
-                || !currentQuestion.getAnswers().containsAll(answers)
-                || (currentQuestion.getCorrectAnswers().size() == 1 && answers.size() > 1)) {
+                || (currentQuestion.isEstimate()
+                        ? answers.size() != 1 || toNumber(answers.get(0)) == null
+                        : !currentQuestion.getAnswers().containsAll(answers)
+                                || (currentQuestion.getCorrectAnswers().size() == 1 && answers.size() > 1))) {
             return false;
         }
 
@@ -250,6 +272,9 @@ public class GameService {
 
         game.markPlayerAnswered(playerToken);
         player.recordAnswers(answers);
+        if (joker && game.isRoundStart() && player.getJokersLeft() > 0) {
+            player.useJoker(game.getCurrentQuestionIndex());
+        }
 
         // Punten: (goed aangevinkt - fout aangevinkt) / aantal juiste, nooit onder 0
         List<String> correct = currentQuestion.getCorrectAnswers();
@@ -262,6 +287,13 @@ public class GameService {
                     .filter(i -> correct.get(i).equals(answers.get(i)))
                     .count();
             points = (int) (MAX_POINTS * inPlace / correct.size());
+        }
+
+        // Schattingen worden pas bij het sluiten vergeleken
+        if (currentQuestion.isEstimate()) {
+            points = 0;
+        } else if (jokerActive(game, player)) {
+            points *= 2;
         }
 
         if (points > 0) {
@@ -303,8 +335,62 @@ public class GameService {
     }
 
     private void endQuestion(String gameCode, Game game) {
+        scoreEstimates(game);
         game.endQuestion();
         broadcast(gameCode, "ANSWERING_CLOSED", game);
+    }
+
+    // Dichtstbij 1000 punten, daarna 750, 500, 250; gelijke afstand telt gelijk
+    private void scoreEstimates(Game game) {
+        Question question = getQuestionAt(game, game.getCurrentQuestionIndex());
+        if (question == null || !question.isEstimate()) {
+            return;
+        }
+        BigDecimal correct = toNumber(question.getCorrectAnswer());
+        List<Player> answered = answeredPlayers(game);
+        for (Player player : answered) {
+            BigDecimal distance = distance(player, correct);
+            long closer = answered.stream().filter(p -> distance(p, correct).compareTo(distance) < 0).count();
+            int points = withinMargin(question, distance) ? (int) Math.max(0, MAX_POINTS - 250 * closer) : 0;
+            player.addScore(jokerActive(game, player) ? points * 2 : points);
+        }
+    }
+
+    private static boolean withinMargin(Question question, BigDecimal distance) {
+        return question.getMargin() == null || distance.compareTo(toNumber(question.getMargin())) <= 0;
+    }
+
+    private List<Player> answeredPlayers(Game game) {
+        return game.getPlayers().stream().filter(p -> game.hasPlayerAnswered(p.getToken())).toList();
+    }
+
+    private static BigDecimal distance(Player player, BigDecimal correct) {
+        return toNumber(player.getSubmittedAnswers().get(0)).subtract(correct).abs();
+    }
+
+    // Komma mag ook; null als het geen getal is
+    static BigDecimal toNumber(String text) {
+        try {
+            return new BigDecimal(text.trim().replace(',', '.'));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    // De joker geldt zolang de categorie sinds het inzetten niet is gewisseld
+    private boolean jokerActive(Game game, Player player) {
+        Integer from = player.getJokerIndex();
+        int current = game.getCurrentQuestionIndex();
+        if (from == null || from > current) {
+            return false;
+        }
+        String category = from == current ? null : getQuestionAt(game, from).getCategory();
+        for (int i = from + 1; i <= current; i++) {
+            if (category == null || !category.equals(getQuestionAt(game, i).getCategory())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // Haalt een vraag op uit de gekoppelde quiz, of uit de demo-QuestionBank
@@ -342,11 +428,14 @@ public class GameService {
     private record CategoryIntro(String category, String image) {
     }
 
-    private record QuestionResult(List<String> correctAnswers, List<Player> leaderboard) {
+    private record QuestionResult(List<String> correctAnswers, List<Player> leaderboard, List<Guess> guesses) {
+    }
+
+    private record Guess(String name, String value) {
     }
 
     private record QuestionForClient(String text, List<String> answers, long deadline,
                                 String mediaType, String mediaUrl, boolean multiple,
-                                boolean order) {
+                                boolean order, boolean estimate, boolean jokerAllowed) {
     }
 }

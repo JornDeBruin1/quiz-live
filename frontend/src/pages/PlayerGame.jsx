@@ -23,6 +23,7 @@ function PlayerGame({ gameCode, playerName, playerToken, onInvalidSession, onLea
     handleAnswer,
     socketConnected,
     categoryIntro,
+    jokersLeft,
   } = usePlayerGame(gameCode, playerToken, onInvalidSession);
 
   // Na afloop niet meer bewaren: verversen geeft dan weer het meedoen-scherm
@@ -73,6 +74,7 @@ function PlayerGame({ gameCode, playerName, playerToken, onInvalidSession, onLea
         selectedAnswers={selectedAnswers}
         playerName={playerName}
         isOrder={currentQuestion?.order}
+        isEstimate={currentQuestion?.estimate}
       />
     );
   }
@@ -109,6 +111,7 @@ function PlayerGame({ gameCode, playerName, playerToken, onInvalidSession, onLea
         key={currentQuestion.text}
       currentQuestion={currentQuestion}
       onAnswer={handleAnswer}
+      jokersLeft={jokersLeft}
     />
   );
   }

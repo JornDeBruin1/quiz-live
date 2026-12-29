@@ -414,6 +414,8 @@ components:
       type: object
       required: [name, score]
       properties:
+        lastPoints:
+          type: integer
         name:
           type: string
         score:
@@ -475,6 +477,8 @@ components:
       type: object
       required: [playerToken, answers]
       properties:
+        joker:
+          type: boolean
         playerToken:
           type: string
           maxLength: 36
@@ -491,6 +495,11 @@ components:
       type: object
       required: [id, text, answers, correctAnswers]
       properties:
+        margin:
+          type: string
+          maxLength: 20
+        estimate:
+          type: boolean
         category:
           type: string
           maxLength: 100
@@ -564,6 +573,11 @@ components:
       type: object
       required: [text, answers, correctAnswers]
       properties:
+        margin:
+          type: string
+          maxLength: 20
+        estimate:
+          type: boolean
         category:
           type: string
           maxLength: 100
@@ -579,7 +593,7 @@ components:
           maxLength: 255
         answers:
           type: array
-          minItems: 2
+          minItems: 1
           items:
             type: string
             pattern: '.*\S.*'
@@ -663,6 +677,8 @@ components:
         - questionResult
         - finalStandings
       properties:
+        jokersLeft:
+          type: integer
         playerName:
           type: string
         gameState:
@@ -690,6 +706,10 @@ components:
       type: object
       required: [text, answers, deadline]
       properties:
+        estimate:
+          type: boolean
+        jokerAllowed:
+          type: boolean
         multiple:
           type: boolean
         text:

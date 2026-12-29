@@ -22,6 +22,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -44,7 +45,7 @@ class CategoryAndPlayerTest {
     void setUp() {
         gameService = new GameService(gameRepository, messagingTemplate, new QuestionBank(), quizService);
         game = new Game(CODE, HOST);
-        when(gameRepository.findForUpdate(CODE)).thenReturn(Optional.of(game));
+        lenient().when(gameRepository.findForUpdate(CODE)).thenReturn(Optional.of(game));
     }
 
     @Test
@@ -104,6 +105,37 @@ class CategoryAndPlayerTest {
 
         assertThatThrownBy(() -> gameService.removePlayer(CODE, "Sam", HOST))
                 .isInstanceOf(InvalidGameStateException.class);
+    }
+
+    @Test
+    void estimate_closestScoresMost_andJokerDoubles() {
+        Quiz quiz = new Quiz("quiz-1", "Pubquiz", HOST);
+        Question question = new Question("q1", "Hoeveel?", List.of("100"), "100");
+        question.setType("ESTIMATE");
+        quiz.addQuestion(question);
+        game.setQuizId("quiz-1");
+        when(quizService.getQuiz("quiz-1")).thenReturn(quiz);
+        Player near = new Player("Sam");
+        Player far = new Player("Kim");
+        game.addPlayer(near);
+        game.addPlayer(far);
+
+        next();
+        gameService.submitAnswer(CODE, near.getToken(), List.of("99"), false);
+        gameService.submitAnswer(CODE, far.getToken(), List.of("10,5"), true);
+
+        assertThat(near.getScore()).isEqualTo(1000);
+        assertThat(far.getScore()).isEqualTo(1500);
+    }
+
+    @Test
+    void player_hasTwoJokers() {
+        Player player = new Player("Sam");
+
+        player.useJoker(0);
+        assertThat(player.getJokersLeft()).isEqualTo(1);
+        player.useJoker(3);
+        assertThat(player.getJokersLeft()).isZero();
     }
 
     private void next() {

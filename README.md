@@ -36,6 +36,9 @@ The project is built as a learning project to explore modern frontend and backen
 * Result screen with the correct answer and a live leaderboard after every question
 * Ownership checks: only the owner of a quiz or game can use it as host
 * Light and dark theme with a manual switch
+* Estimate questions: players type a number; closest gets 1000 points, then 750, 500, 250; an optional margin gives 0 points to guesses further off
+* Joker: twice per game a player can double their points for a round (consecutive questions in the same category), chosen on the round's first question
+* Confetti at the final standings
 * Categories: give questions a category with an optional image; a title card appears on the large screen when a new category starts (host clicks again to show the question)
 * Edit and delete quizzes, reorder questions and preview media in the editor
 * The host can remove a player in the lobby or between questions

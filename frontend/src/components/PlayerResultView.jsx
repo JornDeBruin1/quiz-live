@@ -1,6 +1,6 @@
 import { rankPlayers } from "../utils/standings";
 
-function PlayerResultView({ questionResult, selectedAnswers, playerName, isOrder }) {
+function PlayerResultView({ questionResult, selectedAnswers, playerName, isOrder, isEstimate }) {
   const { correctAnswers } = questionResult;
   const answered = selectedAnswers.length > 0;
   const right = selectedAnswers.filter((a, i) =>
@@ -21,14 +21,28 @@ function PlayerResultView({ questionResult, selectedAnswers, playerName, isOrder
     bannerClass = "incorrect no-answer";
   }
 
+  if (isEstimate) {
+    bannerText = answered ? `Jouw schatting: ${selectedAnswers[0]}` : "Geen antwoord";
+    bannerClass = answered ? "correct" : "incorrect no-answer";
+  }
+
   return (
-    <div className="player-game">
+    <div className="player-game result-view">
       <p className={`result-banner ${bannerClass}`} role="status">
+        <span className="result-icon" aria-hidden="true">
+          {isEstimate ? (answered ? "🎯" : "–") : bannerClass === "correct" ? "✓" : answered ? "✗" : "–"}
+        </span>
         {bannerText}
+        {me && answered && <span className="result-points">+{me.lastPoints ?? 0} punten</span>}
       </p>
-      <p>Correct antwoord: <strong>{correctAnswers.join(", ")}</strong></p>
-      {me && <p><strong>{me.rank}e plek</strong>, {me.score} punten</p>}
-      <p className="muted">Wachten op de volgende vraag...</p>
+      <p className="result-card">Correct antwoord: <strong>{correctAnswers.join(", ")}</strong></p>
+      {me && (
+        <div className="result-stats">
+          <p className="result-card"><strong>{me.rank}e plek</strong></p>
+          <p className="result-card"><strong>{me.score}</strong> punten</p>
+        </div>
+      )}
+      <p className="muted result-wait">Wachten op de volgende vraag...</p>
     </div>
   );
 }
