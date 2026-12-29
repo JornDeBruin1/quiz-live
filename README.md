@@ -28,7 +28,7 @@ The project is built as a learning project to explore modern frontend and backen
 * Player sessions, including answer state, are restored after a page refresh
 * Mobile-first player interface
 * Dedicated large-screen interface (wider layout, large game code)
-* Host control panel
+* Host control panel, with a button that opens the large screen in a new tab
 * Real-time updates over WebSockets (STOMP)
 * No countdown: the host closes answering, and each player answers once
 * Answering closes early as soon as every player has answered, and all screens show this
@@ -131,13 +131,13 @@ The backend is the authoritative source for the game state. Clients do not decid
 
 ### Database
 
-* PostgreSQL, hosted on Neon (the default in `application.properties` is a local PostgreSQL; `local.properties` overrides it)
+* PostgreSQL, running locally on the host computer (a Neon database is also set up and can be selected in `local.properties`)
 * Uploaded media is stored as files in `backend/uploads/`, not in the database
 
 ### Hosting
 
 * Frontend: Firebase Hosting (`pubquiz-2026.web.app`)
-* Backend: run locally with Maven; it connects to Neon using the credentials in `backend/local.properties`
+* Backend and database: run locally; the backend uses Maven and connects to the local PostgreSQL
 * Game night: the Firebase frontend reaches the local backend through a Cloudflare quick tunnel (see [Game night](#game-night-with-a-cloudflare-tunnel)); running everything over Wi-Fi is the [backup](#backup-running-locally-over-wi-fi)
 
 ### Testing
@@ -198,8 +198,8 @@ The exact structure may still change as the project develops.
 
 You need JDK 21, Maven and Node.js.
 
-1. **Database.** Keep the database on Neon. Create `backend/local.properties` (copy `backend/local .properties.template`, note the space in that file name) with the Neon JDBC URL (including `?sslmode=require`), username, password, a JWT secret of at least 32 characters and the allowed origins (see [Allowed origins](#allowed-origins)). Make sure the URL is not a localhost address. This file is ignored by Git.
-2. **Backend.** In `backend/`, run `mvn spring-boot:run`. Run the tests with `mvn test`. The backend listens on port 8080 and connects to Neon; it does not require Docker.
+1. **Database.** Install PostgreSQL and create an empty database named `pubquiz`. Create `backend/local.properties` (copy `backend/local .properties.template`, note the space in that file name) with your database password and a JWT secret of at least 32 characters. The URL and username default to the local database in `application.properties`. This file is ignored by Git. To use Neon instead, add the Neon JDBC URL (with `?sslmode=require`), username and password to `local.properties`.
+2. **Backend.** In `backend/`, run `mvn spring-boot:run`. Run the tests with `mvn test`. The backend listens on port 8080 and connects to the database; it does not require Docker.
 3. **Frontend.** The hosted frontend stays on Firebase. In a browser on the same computer as the backend, its production build uses `http://localhost:8080` for API and WebSocket requests. For local development, in `frontend/`, run `npm install` and then `npm run dev`; the app is served on port 5173.
 
 The Firebase frontend can use the local Maven backend only from a browser on that same computer. Players opening the Firebase site on other devices cannot reach your computer's `localhost`; they need a publicly reachable backend URL, configured as `VITE_API_URL` when building the frontend, and the frontend's origin must be listed in the backend's [allowed origins](#allowed-origins).
@@ -225,7 +225,7 @@ Restarting the tunnel gives a new address, so repeat steps 3 to 5. Quick tunnels
 
 ### Backup: running locally over Wi-Fi
 
-Backend and frontend run on the host computer. All players must be on the same Wi-Fi. An internet connection is still needed for the Neon database.
+Backend and frontend run on the host computer. All players must be on the same Wi-Fi. With the local database no internet connection is needed for the game itself.
 
 1. In `backend/`, run `mvn spring-boot:run`.
 2. In `frontend/`, run `npm run dev -- --host`.
@@ -240,7 +240,7 @@ The dev server is reachable from other devices on the same network. Open `http:/
 
 ### Allowed origins
 
-The backend only accepts requests from the origins in `app.allowed-origins`. `application.properties` currently lists `localhost:5173` and two specific local IP addresses, **not** the Firebase site. Set your own list in `backend/local.properties`, which overrides it, and restart the backend:
+The backend only accepts requests from the origins in `app.allowed-origins`. `application.properties` lists `localhost:5173`, two specific local IP addresses and the Firebase site. For another address, set your own list in `backend/local.properties`, which overrides it, and restart the backend:
 
 ```properties
 app.allowed-origins=http://localhost:5173,http://<IPv4 address>:5173,https://pubquiz-2026.web.app
@@ -378,12 +378,11 @@ The project is developed in phases. ✅ means done.
 * ✅ **Phase 13, Additional features.** Media questions, several correct answers, ordering, true/false and estimate questions, categories, avatars, jokers, QR-code joining, quiz edit/export/import and animations. No question timer.
 * ✅ **Phase 14, Testing.** Backend logic, REST endpoints, WebSocket communication, state transitions, scoring and many simultaneous players, including a real concurrency test.
 * ✅ **Phase 15, Security and error handling.** Per-game player-token authentication, excluding player tokens/game ownership IDs from broadcast events, player-state recovery after refresh and WebSocket reconnect, and rejection of answers after closing, repeated and invalid answers.
-* ⬜ **Phase 16, Deployment (in progress).** Done: frontend on Firebase, database on Neon, a backend Dockerfile. Open: permanent backend hosting, production allowed origins and persistent media storage.
+* ⬜ **Phase 16, Deployment (in progress).** Done: frontend on Firebase, a Neon database set up, a backend Dockerfile. Open: permanent backend hosting, production allowed origins and persistent media storage.
 
 ## Known Issues and Next Steps
 
 * The `ALLOWED_ORIGINS` environment variable is not read: that line in `application.properties` is commented out.
-* The home page still has a "Screen (test)" link to a fixed game code.
 * `backend/uploads/` is not in Git: back it up, or export the quiz (the export includes the media).
 * Exporting or importing may fail for quizzes with hundreds of MB of media.
 * Browsers can block audio and video autoplay until you have clicked on the large screen once.
