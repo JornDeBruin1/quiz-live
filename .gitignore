@@ -21,3 +21,5 @@ Thumbs.db
 firebase-debug.log
 fireb
 frontend/.firebase/
+
+/backend/uploads/
