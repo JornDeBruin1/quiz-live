@@ -1,4 +1,4 @@
-import { useCallback, useState,  } from "react";
+import { useCallback, useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import useGameSocket from "../useGameSocket";
 import { createGame, getGame, startNextQuestion, removePlayer, showResults, closeAnswers } from "../api/gameApi";
@@ -19,6 +19,44 @@ function HostPage() {
   // "idle" | "active" | "closed" | "results"
   const [phase, setPhase] = useState("idle");
   const [category, setCategory] = useState(null);
+  // Spel onthouden, zodat de host na verversen of een weggevallen verbinding verder kan.
+  // localStorage: telefoons gooien een tabblad op de achtergrond soms weg.
+  const storageKey = `pubquiz_host_game_${quizId ?? "demo"}`;
+
+  useEffect(() => {
+    const code = localStorage.getItem(storageKey);
+    if (!code) return;
+    let cancelled = false;
+    getGame(code)
+      .then((snapshot) => {
+        if (cancelled) return;
+        if (snapshot.gameState === "GAME_FINISHED") {
+          localStorage.removeItem(storageKey);
+          return;
+        }
+        setGame(snapshot);
+        setCurrentQuestion(snapshot.currentQuestion ?? null);
+        setPhase({ QUESTION_ACTIVE: "active", QUESTION_ENDED: "closed", RESULTS_SHOWN: "results" }[snapshot.gameState] ?? "idle");
+      })
+      .catch((err) => {
+        // Alleen vergeten als het spel echt weg is, niet bij een netwerkfout
+        if (err.status === 404 || err.status === 403) localStorage.removeItem(storageKey);
+        else if (!cancelled) setError(describeGameError(err));
+      });
+    return () => { cancelled = true; };
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (phase === "finished") localStorage.removeItem(storageKey);
+    else if (game?.gameCode) localStorage.setItem(storageKey, game.gameCode);
+  }, [game?.gameCode, phase, storageKey]);
+
+  function handleForgetGame() {
+    if (!window.confirm("Dit spel verlaten en opnieuw beginnen?")) return;
+    localStorage.removeItem(storageKey);
+    window.location.reload();
+  }
+
   const handleGameEvent = useCallback((event) => {
     if (event.type === "PLAYER_JOINED" || event.type === "ANSWER_SUBMITTED" || event.type === "PLAYER_REMOVED") {
       setGame(event.payload);
@@ -175,6 +213,7 @@ function HostPage() {
       )}
       {phase === "finished" && <p>Quiz afgelopen.</p>}
       {error && <p className="error" role="alert">{error}</p>}
+      <p><button type="button" className="secondary" onClick={handleForgetGame}>Nieuw spel beginnen</button></p>
     </div>
   );
 }

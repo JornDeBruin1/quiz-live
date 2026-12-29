@@ -48,6 +48,12 @@ function PlayerGame({ gameCode, playerName, playerToken, onInvalidSession, onLea
     <>
       <ConnectionStatus connected={socketConnected} />
       {view()}
+      {!gameFinished && (
+        <button type="button" className="leave-game"
+          onClick={() => window.confirm("Weet je zeker dat je het spel wilt verlaten?") && onLeave()}>
+          Spel verlaten
+        </button>
+      )}
     </>
   );
 
