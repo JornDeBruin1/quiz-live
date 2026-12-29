@@ -640,3 +640,25 @@ button:not(:disabled):active, .button-link:active, .back-link:active { transform
 .avatar-picker label:has(:checked) { border-color: var(--color-accent); background: var(--color-surface); }
 .avatar-picker label:has(:focus-visible) { outline: 3px solid var(--color-accent); }
 .my-avatar .avatar { width: 9rem; height: 9rem; margin: 0; }
+
+/* Lichte modus: donkerdere randen en vollere vlakken, ook leesbaar op een beamer of in de zon */
+:root[data-theme="light"] {
+  --color-bg: #ebe7fb;
+  --color-text: #0e0630;
+  --color-text-muted: #362c66;
+  --color-border: #6f5fc4;
+  --color-accent: #5412c4;
+  --color-second: #b8008f;
+}
+:root[data-theme="light"] :is(.answers, .answer-list) > * { --neon: #5412c4; }
+:root[data-theme="light"] :is(.answers, .answer-list) > :nth-child(4n+2) { --neon: #b8008f; }
+:root[data-theme="light"] :is(.answers, .answer-list) > :nth-child(4n+3) { --neon: #8a6200; }
+:root[data-theme="light"] :is(.answers, .answer-list) > :nth-child(4n) { --neon: #08704a; }
+:root[data-theme="light"] :is(.answers, .answer-list) > * {
+  border: 3px solid var(--neon);
+  background: color-mix(in srgb, var(--neon) 18%, #fff);
+}
+:root[data-theme="light"] .answer-option.selected { background: var(--neon); color: #fff; }
+:root[data-theme="light"] .answer-option.correct { background: var(--color-success); border-color: var(--color-success); color: #fff; }
+:root[data-theme="light"] .answer-option.incorrect { background: var(--color-danger); border-color: var(--color-danger); color: #fff; }
+:root[data-theme="light"] .joker { border-color: #8a6200; border-width: 3px; }
