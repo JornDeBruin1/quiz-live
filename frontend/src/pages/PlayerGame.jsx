@@ -1,3 +1,4 @@
+import LeaveButton from "../components/LeaveButton";
 import Avatar from "../components/Avatar";
 import { useEffect } from "react";
 import ConnectionStatus from "../components/ConnectionStatus";
@@ -49,12 +50,7 @@ function PlayerGame({ gameCode, playerName, avatar, playerToken, onInvalidSessio
     <>
       <ConnectionStatus connected={socketConnected} />
       {view()}
-      {!gameFinished && (
-        <button type="button" className="leave-game"
-          onClick={() => window.confirm("Weet je zeker dat je het spel wilt verlaten?") && onLeave()}>
-          Spel verlaten
-        </button>
-      )}
+      {!gameFinished && <LeaveButton onLeave={onLeave} />}
     </>
   );
 

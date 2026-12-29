@@ -16,6 +16,8 @@ export default function AppHeader() {
     return (
       <header className="app-header">
         <div className="actions">
+          {/* Hier zet het spel de knop "Verlaten" in */}
+          <span id="player-actions" />
           <ThemeToggle />
         </div>
       </header>
