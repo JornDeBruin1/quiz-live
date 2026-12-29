@@ -662,3 +662,10 @@ button:not(:disabled):active, .button-link:active, .back-link:active { transform
 :root[data-theme="light"] .answer-option.correct { background: var(--color-success); border-color: var(--color-success); color: #fff; }
 :root[data-theme="light"] .answer-option.incorrect { background: var(--color-danger); border-color: var(--color-danger); color: #fff; }
 :root[data-theme="light"] .joker { border-color: #8a6200; border-width: 3px; }
+
+/* Grote scherm: avatars moeten van achter in de zaal herkenbaar zijn */
+.screen-page .avatar { width: 6rem; height: 6rem; margin-right: var(--space-3); }
+.screen-page .player-list .avatar { display: block; width: 9rem; height: 9rem; margin: 0 auto var(--space-2); }
+.screen-page .player-list li { text-align: center; font-size: var(--font-size-lg); font-weight: 700; }
+.screen-page .leaderboard li { align-items: center; }
+.screen-page .leaderboard .name { display: flex; align-items: center; }
