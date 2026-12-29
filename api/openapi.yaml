@@ -553,6 +553,8 @@ components:
         margin:
           type: string
           maxLength: 20
+        open:
+          type: boolean
         estimate:
           type: boolean
         category:
@@ -644,6 +646,8 @@ components:
         margin:
           type: string
           maxLength: 20
+        open:
+          type: boolean
         estimate:
           type: boolean
         category:
@@ -777,6 +781,8 @@ components:
       type: object
       required: [text, answers, deadline]
       properties:
+        open:
+          type: boolean
         estimate:
           type: boolean
         jokerAllowed:

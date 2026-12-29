@@ -70,7 +70,7 @@ function QuestionEditor({
       <label>
         <input type="checkbox" checked={question.order}
           onChange={(e) => {
-            if (question.estimate) onChange({ estimate: false, answers: ["", "", "", ""], correct: [] });
+            if (question.estimate || question.open) onChange({ estimate: false, open: false, answers: ["", "", "", ""], correct: [] });
             onOrderChange(e.target.checked);
           }} />
         Volgordevraag
@@ -78,12 +78,29 @@ function QuestionEditor({
       <label>
         <input type="checkbox" checked={question.estimate}
           onChange={(e) => onChange({
-            estimate: e.target.checked, order: false, correct: [],
+            estimate: e.target.checked, open: false, order: false, correct: [],
             answers: e.target.checked ? [""] : ["", "", "", ""],
           })} />
         Schattingsvraag
       </label>
-      {question.estimate ? (
+      <label>
+        <input type="checkbox" checked={question.open}
+          onChange={(e) => onChange({
+            open: e.target.checked, estimate: false, order: false, correct: [],
+            answers: ["", "", "", ""],
+          })} />
+        Open vraag (speler typt zelf)
+      </label>
+      {question.open ? (
+        <>
+          <p>Hoofdletters, accenten, spaties en leestekens tellen niet mee. Tikfouten wel.</p>
+          {question.answers.map((answer, aIndex) => (
+            <input key={aIndex} type="text" maxLength={100}
+              placeholder={aIndex === 0 ? "Het juiste antwoord" : "Ook goed (niet verplicht)"}
+              value={answer} onChange={(e) => onAnswerChange(aIndex, e.target.value)} />
+          ))}
+        </>
+      ) : question.estimate ? (
         <>
           <input type="text" inputMode="decimal" placeholder="Het juiste getal"
             value={question.answers[0]} onChange={(e) => onAnswerChange(0, e.target.value)} />

@@ -122,9 +122,14 @@ public class QuizService {
         List<String> answers = request.getAnswers();
         List<String> correct = request.getCorrectAnswers();
         boolean estimate = Boolean.TRUE.equals(request.getEstimate());
+        boolean open = Boolean.TRUE.equals(request.getOpen());
+        if (open && (estimate || answers.isEmpty() || !answers.equals(correct)
+                || answers.stream().anyMatch(a -> Question.normalize(a).isEmpty()))) {
+            throw new InvalidQuestionException();
+        }
         if (estimate ? answers.size() != 1 || !answers.equals(correct)
                         || GameService.toNumber(answers.get(0)) == null
-                : answers.size() < 2) {
+                : !open && answers.size() < 2) {
             throw new InvalidQuestionException();
         }
         if (correct.isEmpty() || !answers.containsAll(correct)
@@ -136,6 +141,7 @@ public class QuizService {
                 new ArrayList<>(answers), correct.get(0));
         question.setCorrectAnswers(correct);
         if (Boolean.TRUE.equals(request.getOrder())) question.setType("ORDER");
+        if (open) question.setType("OPEN");
         if (estimate) {
             question.setType("ESTIMATE");
             String margin = request.getMargin();

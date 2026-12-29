@@ -6,6 +6,7 @@ function QuestionView({ currentQuestion, answeringClosed }) {
       {answeringClosed && <p>Antwoorden gesloten</p>}
       <h2>{currentQuestion.text}</h2>
       <MediaPlayer type={currentQuestion.mediaType} url={currentQuestion.mediaUrl} />
+      {currentQuestion.open && <p>Typ het antwoord op je telefoon!</p>}
       {currentQuestion.estimate && <p>Schat het getal op je telefoon!</p>}
       <ul className="answer-list">
         {currentQuestion.answers.map((answer) => (

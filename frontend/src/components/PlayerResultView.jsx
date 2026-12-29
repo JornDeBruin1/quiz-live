@@ -1,6 +1,6 @@
 import { rankPlayers } from "../utils/standings";
 
-function PlayerResultView({ questionResult, selectedAnswers, playerName, isOrder, isEstimate }) {
+function PlayerResultView({ questionResult, selectedAnswers, playerName, isOrder, isEstimate, isOpen }) {
   const { correctAnswers } = questionResult;
   const answered = selectedAnswers.length > 0;
   const right = selectedAnswers.filter((a, i) =>
@@ -21,6 +21,13 @@ function PlayerResultView({ questionResult, selectedAnswers, playerName, isOrder
     bannerClass = "incorrect no-answer";
   }
 
+  // De server beoordeelt een getypt antwoord; hier niet letterlijk vergelijken
+  if (isOpen && answered) {
+    const good = (me?.lastPoints ?? 0) > 0;
+    bannerText = good ? "Goed!" : "Fout!";
+    bannerClass = good ? "correct" : "incorrect";
+  }
+
   if (isEstimate) {
     bannerText = answered ? `Jouw schatting: ${selectedAnswers[0]}` : "Geen antwoord";
     bannerClass = answered ? "correct" : "incorrect no-answer";
@@ -35,7 +42,7 @@ function PlayerResultView({ questionResult, selectedAnswers, playerName, isOrder
         {bannerText}
         {me && answered && <span className="result-points">+{me.lastPoints ?? 0} punten</span>}
       </p>
-      <p className="result-card">Correct antwoord: <strong>{correctAnswers.join(", ")}</strong></p>
+      <p className="result-card">Correct antwoord: <strong>{isOpen ? correctAnswers[0] : correctAnswers.join(", ")}</strong></p>
       {me && (
         <div className="result-stats">
           <p className="result-card"><strong>{me.rank}e plek</strong></p>

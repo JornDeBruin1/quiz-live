@@ -78,6 +78,7 @@ function PlayerGame({ gameCode, playerName, avatar, playerToken, onInvalidSessio
         playerName={playerName}
         isOrder={currentQuestion?.order}
         isEstimate={currentQuestion?.estimate}
+        isOpen={currentQuestion?.open}
       />
     );
   }

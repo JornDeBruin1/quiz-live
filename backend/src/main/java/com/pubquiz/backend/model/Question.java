@@ -46,6 +46,23 @@ public class Question {
         return "ESTIMATE".equals(type);
     }
 
+    // Open vraag: speler typt zelf; answers bevat alle goede schrijfwijzen, de eerste wordt getoond
+    public boolean isOpen() {
+        return "OPEN".equals(type);
+    }
+
+    // Hoofdletters, accenten, spaties en leestekens tellen niet mee
+    public static String normalize(String text) {
+        return java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
+                .toLowerCase(java.util.Locale.ROOT)
+                .replaceAll("[^\\p{L}\\p{N}]", "");
+    }
+
+    public boolean matches(String answer) {
+        String given = normalize(answer);
+        return answers.stream().anyMatch(a -> normalize(a).equals(given));
+    }
+
     public boolean isOrder() {
         return "ORDER".equals(type);
     }
@@ -147,7 +164,7 @@ public class Question {
     }
 
     public List<String> getDisplayAnswers(String gameCode) {
-        if (isEstimate()) return List.of(); // anders verraadt de knop het antwoord
+        if (isEstimate() || isOpen()) return List.of(); // anders verraadt de knop het antwoord
         if (!isOrder()) return answers;
         List<String> mixed = new java.util.ArrayList<>(answers);
         java.util.Collections.shuffle(mixed, new java.util.Random((gameCode + id).hashCode()));

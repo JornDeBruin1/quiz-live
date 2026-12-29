@@ -8,7 +8,7 @@ const MAX_FILE_BYTES = 50 * 1024 * 1024;
 let nextId = 0;
 
 function emptyQuestion() {
-  return { id: nextId++, file: null, text: "", answers: ["", "", "", ""], correct: [], order: false, estimate: false, margin: "",
+  return { id: nextId++, file: null, text: "", answers: ["", "", "", ""], correct: [], order: false, estimate: false, open: false, margin: "",
     category: "", categoryFile: null, explanation: "", explanationFile: null };
 }
 
@@ -99,6 +99,7 @@ function useQuizEditor(quizId) {
           ...q,
           order: false,
           estimate: false,
+          open: false,
           correct: [],
           answers: isTrueFalse ? ["", "", "", ""] : ["Waar", "Niet waar"],
         };
@@ -123,6 +124,7 @@ function useQuizEditor(quizId) {
         answers,
         order: q.order === true,
         estimate: q.estimate === true,
+        open: q.open === true,
         margin: q.margin ?? "",
         correct: q.order ? [] : q.correctAnswers.map((a) => answers.indexOf(a)).filter((i) => i >= 0),
         mediaType: q.mediaType ?? undefined,
@@ -160,9 +162,10 @@ function useQuizEditor(quizId) {
       answers: q.answers.map((a) => a.trim()).filter((a) => a !== ""),
       order: q.order,
       estimate: q.estimate,
+      open: q.open,
       margin: q.estimate && q.margin.trim() ? q.margin.trim() : undefined,
       // correct bevat de nummers van de aangevinkte velden
-      correctAnswers: (q.order || q.estimate ? q.answers : q.correct.map((i) => q.answers[i]))
+      correctAnswers: (q.order || q.estimate || q.open ? q.answers : q.correct.map((i) => q.answers[i]))
         .map((a) => a.trim()).filter((a) => a !== ""),
     }));
   }
@@ -196,7 +199,10 @@ function useQuizEditor(quizId) {
       if (q.margin && !/^\d+([.,]\d+)?$/.test(q.margin)) {
         return `De marge bij vraag ${n} moet een getal van 0 of hoger zijn.`;
       }
-      if (!q.estimate && q.answers.length < 2) {
+      if (q.open && q.answers.length === 0) {
+        return `Vul bij vraag ${n} het juiste antwoord in.`;
+      }
+      if (!q.estimate && !q.open && q.answers.length < 2) {
         return `Vraag ${n} heeft minstens twee antwoorden nodig.`;
       }
       if (new Set(q.answers).size !== q.answers.length) {

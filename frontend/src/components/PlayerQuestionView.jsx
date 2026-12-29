@@ -41,6 +41,21 @@ function PlayerQuestionView({ currentQuestion, onAnswer: send, jokersLeft }) {
     );
   }
 
+  if (currentQuestion.open) {
+    return (
+      <div className="player-game">
+        <h2>{currentQuestion.text}</h2>
+        {joker}
+        <input type="text" aria-label="Jouw antwoord" placeholder="Jouw antwoord" maxLength={100}
+          autoComplete="off" autoCorrect="off" spellCheck={false}
+          value={guess} onChange={(e) => setGuess(e.target.value)} />
+        <button onClick={() => onAnswer([guess.trim()])} disabled={!guess.trim()}>
+          Verstuur
+        </button>
+      </div>
+    );
+  }
+
   if (currentQuestion.order) {
     return (
       <div className="player-game">

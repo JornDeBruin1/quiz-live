@@ -26,12 +26,12 @@ export async function exportQuiz({ title, questions }) {
     version: 1,
     title,
     questions: await Promise.all(questions.map(async (q) => {
-      const { text, answers, correctAnswers, order, estimate, margin, mediaType, mediaUrl, category, categoryImage } = q;
+      const { text, answers, correctAnswers, order, estimate, open, margin, mediaType, mediaUrl, category, categoryImage } = q;
       const { explanation, explanationMediaType, explanationMediaUrl } = q;
       const first = categoryImage && !seen.has(category);
       if (first) seen.add(category);
       return {
-        text, answers, correctAnswers, order, estimate, margin, mediaType, mediaUrl, category, categoryImage,
+        text, answers, correctAnswers, order, estimate, open, margin, mediaType, mediaUrl, category, categoryImage,
         media: mediaUrl ? await readMedia(mediaUrl) : undefined,
         explanation, explanationMediaType, explanationMediaUrl,
         explanationMedia: explanationMediaUrl ? await readMedia(explanationMediaUrl) : undefined,

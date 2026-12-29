@@ -155,6 +155,7 @@ public class GameService {
                 question.getCorrectAnswers().size() > 1,
                 question.isOrder(),
                 question.isEstimate(),
+                question.isOpen(),
                 roundStart
         );
         broadcast(gameCode, "QUESTION_STARTED", safeQuestion);
@@ -255,6 +256,11 @@ public class GameService {
                                         + (withinMargin(question, distance(p, toNumber(question.getCorrectAnswer())))
                                                 ? "" : " (buiten de marge)")))
                                 .toList()
+                        : question.isOpen()
+                        ? answeredPlayers(game).stream()
+                                .map(p -> new Guess(p.getName(), p.getSubmittedAnswers().get(0)
+                                        + (question.matches(p.getSubmittedAnswers().get(0)) ? " ✓" : " ✗")))
+                                .toList()
                         : List.of(),
                 question.getExplanation(),
                 question.getExplanationMediaType(),
@@ -297,7 +303,9 @@ public class GameService {
                 || answers == null
                 || answers.isEmpty()
                 || answers.stream().distinct().count() != answers.size()
-                || (currentQuestion.isEstimate()
+                || (currentQuestion.isOpen()
+                        ? answers.size() != 1 || answers.get(0).isBlank() || answers.get(0).length() > 100
+                        : currentQuestion.isEstimate()
                         ? answers.size() != 1 || toNumber(answers.get(0)) == null
                         : !currentQuestion.getAnswers().containsAll(answers)
                                 || (currentQuestion.getCorrectAnswers().size() == 1 && answers.size() > 1))) {
@@ -325,6 +333,10 @@ public class GameService {
                     .filter(i -> correct.get(i).equals(answers.get(i)))
                     .count();
             points = (int) (MAX_POINTS * inPlace / correct.size());
+        }
+
+        if (currentQuestion.isOpen()) {
+            points = currentQuestion.matches(answers.get(0)) ? MAX_POINTS : 0;
         }
 
         // Schattingen worden pas bij het sluiten vergeleken
@@ -475,6 +487,6 @@ public class GameService {
 
     private record QuestionForClient(String text, List<String> answers, long deadline,
                                 String mediaType, String mediaUrl, boolean multiple,
-                                boolean order, boolean estimate, boolean jokerAllowed) {
+                                boolean order, boolean estimate, boolean open, boolean jokerAllowed) {
     }
 }

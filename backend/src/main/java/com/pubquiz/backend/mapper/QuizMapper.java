@@ -21,6 +21,7 @@ public class QuizMapper {
                 .id(question.getId())
                 .order(question.isOrder())
                 .estimate(question.isEstimate())
+                .open(question.isOpen())
                 .margin(question.getMargin())
                 .explanation(question.getExplanation())
                 .explanationMediaType(question.getExplanationMediaType())

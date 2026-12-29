@@ -1,11 +1,11 @@
 import Leaderboard from "./Leaderboard";
 import MediaPlayer from "./MediaPlayer";
 
-function ResultView({ questionResult, isOrder, gameCode }) {
+function ResultView({ questionResult, isOrder, isOpen, gameCode }) {
   return (
     <div className="screen-page">
       <h2>Correct antwoord:</h2>
-      <p className="correct-answer">{questionResult.correctAnswers.join(", ")}</p>
+      <p className="correct-answer">{isOpen ? questionResult.correctAnswers[0] : questionResult.correctAnswers.join(", ")}</p>
       {questionResult.guesses?.length > 0 && (
         <ol className="leaderboard">
           {questionResult.guesses.map((g) => (

@@ -50,6 +50,7 @@ public class GameMapper {
                 .multiple(question.getCorrectAnswers().size() > 1)
                 .order(question.isOrder())
                 .estimate(question.isEstimate())
+                .open(question.isOpen())
                 .jokerAllowed(game.isRoundStart()));
 
         if ("RESULTS_SHOWN".equals(game.getGameState())) {
@@ -98,6 +99,7 @@ public class GameMapper {
                     .multiple(session.currentQuestion().getCorrectAnswers().size() > 1)
                     .order(session.currentQuestion().isOrder())
                     .estimate(session.currentQuestion().isEstimate())
+                    .open(session.currentQuestion().isOpen())
                     .jokerAllowed(game.isRoundStart());
         }
 
