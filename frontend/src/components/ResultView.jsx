@@ -1,4 +1,5 @@
 import Leaderboard from "./Leaderboard";
+import MediaPlayer from "./MediaPlayer";
 
 function ResultView({ questionResult, isOrder, gameCode }) {
   return (
@@ -12,6 +13,8 @@ function ResultView({ questionResult, isOrder, gameCode }) {
           ))}
         </ol>
       )}
+      {questionResult.explanation && <p className="explanation">{questionResult.explanation}</p>}
+      <MediaPlayer type={questionResult.explanationMediaType} url={questionResult.explanationMediaUrl} />
       <h3>Stand:</h3>
       <Leaderboard gameCode={gameCode} players={questionResult.leaderboard} />
     </div>

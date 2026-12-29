@@ -680,3 +680,17 @@ button:not(:disabled):active, .button-link:active, .back-link:active { transform
 .screen-page .avatar-guest { font-size: 3.5rem; }
 .screen-page .player-list .avatar-guest { display: grid; font-size: 5rem; }
 .my-avatar .avatar-guest { font-size: 5rem; }
+
+/* pre-line houdt de enters uit het tekstvak; anywhere breekt extreem lange woorden af */
+.explanation {
+  width: fit-content;
+  max-width: min(100%, 45rem);
+  margin: var(--space-3) auto;
+  padding: var(--space-3);
+  text-align: left;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+}

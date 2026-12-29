@@ -9,7 +9,7 @@ let nextId = 0;
 
 function emptyQuestion() {
   return { id: nextId++, file: null, text: "", answers: ["", "", "", ""], correct: [], order: false, estimate: false, margin: "",
-    category: "", categoryFile: null };
+    category: "", categoryFile: null, explanation: "", explanationFile: null };
 }
 
 
@@ -127,6 +127,10 @@ function useQuizEditor(quizId) {
         correct: q.order ? [] : q.correctAnswers.map((a) => answers.indexOf(a)).filter((i) => i >= 0),
         mediaType: q.mediaType ?? undefined,
         mediaUrl: q.mediaUrl ?? undefined,
+        explanation: q.explanation ?? "",
+        explanationFile: q.explanationFile ?? null,
+        explanationMediaType: q.explanationMediaType ?? undefined,
+        explanationMediaUrl: q.explanationMediaUrl ?? undefined,
       };
     }));
   }
@@ -148,6 +152,10 @@ function useQuizEditor(quizId) {
       categoryImage: q.categoryImage,
       mediaType: q.mediaType,
       mediaUrl: q.mediaUrl,
+      explanation: q.explanation.trim() || undefined,
+      explanationFile: q.explanationFile,
+      explanationMediaType: q.explanationMediaType,
+      explanationMediaUrl: q.explanationMediaUrl,
       text: q.text.trim(),
       answers: q.answers.map((a) => a.trim()).filter((a) => a !== ""),
       order: q.order,
@@ -172,6 +180,9 @@ function useQuizEditor(quizId) {
 
       if (q.file && q.file.size > MAX_FILE_BYTES) {
         return `Het bestand bij vraag ${n} is groter dan 50 MB.`;
+      }
+      if (q.explanationFile && q.explanationFile.size > MAX_FILE_BYTES) {
+        return `Het bestand bij het antwoord van vraag ${n} is groter dan 50 MB.`;
       }
       if (q.categoryFile && q.categoryFile.size > MAX_FILE_BYTES) {
         return `De categorie-afbeelding bij vraag ${n} is groter dan 50 MB.`;
@@ -212,9 +223,14 @@ function useQuizEditor(quizId) {
 
     // Eerst alle bestanden: mislukt een upload, dan ontstaat er geen halve quiz
     const prepared = [];
-    for (const { file, categoryFile, categoryImage, ...question } of cleaned) {
+    for (const { file, explanationFile, categoryFile, categoryImage, ...question } of cleaned) {
       // Zonder nieuw bestand blijft de bestaande media staan
       const media = file ? await uploadMedia(file) : {};
+      if (explanationFile) {
+        const { mediaType, mediaUrl } = await uploadMedia(explanationFile);
+        question.explanationMediaType = mediaType;
+        question.explanationMediaUrl = mediaUrl;
+      }
       prepared.push({ ...question, ...media, categoryImage: images[question.category] });
     }
 

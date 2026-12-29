@@ -27,11 +27,14 @@ export async function exportQuiz({ title, questions }) {
     title,
     questions: await Promise.all(questions.map(async (q) => {
       const { text, answers, correctAnswers, order, estimate, margin, mediaType, mediaUrl, category, categoryImage } = q;
+      const { explanation, explanationMediaType, explanationMediaUrl } = q;
       const first = categoryImage && !seen.has(category);
       if (first) seen.add(category);
       return {
         text, answers, correctAnswers, order, estimate, margin, mediaType, mediaUrl, category, categoryImage,
         media: mediaUrl ? await readMedia(mediaUrl) : undefined,
+        explanation, explanationMediaType, explanationMediaUrl,
+        explanationMedia: explanationMediaUrl ? await readMedia(explanationMediaUrl) : undefined,
         categoryMedia: first ? await readMedia(categoryImage) : undefined,
       };
     })),
@@ -58,6 +61,12 @@ export async function readQuizFile(file) {
       question.file = await toFile(media);
       delete question.mediaType;
       delete question.mediaUrl;
+    }
+    const answerMedia = question.explanationMedia;
+    if (answerMedia?.data?.startsWith("data:")) {
+      question.explanationFile = await toFile(answerMedia);
+      delete question.explanationMediaType;
+      delete question.explanationMediaUrl;
     }
   }
   for (const question of data.questions) {

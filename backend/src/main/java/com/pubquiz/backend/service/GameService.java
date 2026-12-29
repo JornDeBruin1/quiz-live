@@ -255,7 +255,10 @@ public class GameService {
                                         + (withinMargin(question, distance(p, toNumber(question.getCorrectAnswer())))
                                                 ? "" : " (buiten de marge)")))
                                 .toList()
-                        : List.of()
+                        : List.of(),
+                question.getExplanation(),
+                question.getExplanationMediaType(),
+                question.getExplanationMediaUrl()
         );
         broadcast(gameCode, "QUESTION_ENDED", result);
 
@@ -463,7 +466,8 @@ public class GameService {
     private record CategoryIntro(String category, String image) {
     }
 
-    private record QuestionResult(List<String> correctAnswers, List<Player> leaderboard, List<Guess> guesses) {
+    private record QuestionResult(List<String> correctAnswers, List<Player> leaderboard, List<Guess> guesses,
+                                  String explanation, String explanationMediaType, String explanationMediaUrl) {
     }
 
     private record Guess(String name, String value) {

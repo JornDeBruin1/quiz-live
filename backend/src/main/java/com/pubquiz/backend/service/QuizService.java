@@ -149,6 +149,11 @@ public class QuizService {
         }
         question.setMedia(request.getMediaType(), request.getMediaUrl());
         question.setCategory(request.getCategory(), request.getCategoryImage());
+        if ((request.getExplanationMediaType() == null) != (request.getExplanationMediaUrl() == null)) {
+            throw new InvalidQuestionException();
+        }
+        question.setExplanation(request.getExplanation(),
+                request.getExplanationMediaType(), request.getExplanationMediaUrl());
         return question;
     }
 }

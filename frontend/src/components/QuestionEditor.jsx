@@ -58,7 +58,7 @@ function QuestionEditor({
       {(question.file || question.mediaUrl) && (
         <button type="button" className="secondary"
           onClick={(e) => {
-            e.currentTarget.parentElement.querySelectorAll('input[accept*="audio"]').forEach((i) => { i.value = ""; });
+            e.currentTarget.parentElement.querySelector('input[accept*="audio"]').value = "";
             onChange({ file: null, mediaUrl: undefined, mediaType: undefined });
           }}>
           Media verwijderen
@@ -114,6 +114,36 @@ function QuestionEditor({
       ))}
         </>
       )}
+
+      <div>
+        <textarea
+          aria-label="Toelichting bij het antwoord"
+          placeholder="Toelichting bij het antwoord (niet verplicht)"
+          maxLength={1000}
+          rows={3}
+          value={question.explanation}
+          onChange={(e) => onChange({ explanation: e.target.value })}
+        />
+        <label>
+          Audio, video of afbeelding bij het antwoord (niet verplicht)
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/gif,image/webp,audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/x-m4a,video/mp4,video/webm"
+            onChange={(e) => onChange({ explanationFile: e.target.files[0] ?? null })}
+          />
+        </label>
+        <MediaPreview file={question.explanationFile} url={question.explanationMediaUrl}
+          type={question.explanationMediaType} />
+        {(question.explanationFile || question.explanationMediaUrl) && (
+          <button type="button" className="secondary"
+            onClick={(e) => {
+              e.currentTarget.parentElement.querySelector('input[type="file"]').value = "";
+              onChange({ explanationFile: null, explanationMediaUrl: undefined, explanationMediaType: undefined });
+            }}>
+            Media bij antwoord verwijderen
+          </button>
+        )}
+      </div>
 
       {canRemove && <button onClick={onRemove}>Verwijder vraag</button>}
     </div>

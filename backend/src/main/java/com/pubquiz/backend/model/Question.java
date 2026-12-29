@@ -1,5 +1,6 @@
 package com.pubquiz.backend.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -102,6 +103,30 @@ public class Question {
     public void setMedia(String mediaType, String mediaUrl) {
         this.mediaType = mediaType;
         this.mediaUrl = mediaUrl;
+    }
+
+    // Pas zichtbaar na het tonen van de resultaten
+    @Column(length = 1000)
+    private String explanation;
+    private String explanationMediaType;
+    private String explanationMediaUrl;
+
+    public String getExplanation() {
+        return explanation;
+    }
+
+    public String getExplanationMediaType() {
+        return explanationMediaType;
+    }
+
+    public String getExplanationMediaUrl() {
+        return explanationMediaUrl;
+    }
+
+    public void setExplanation(String explanation, String mediaType, String mediaUrl) {
+        this.explanation = explanation;
+        this.explanationMediaType = mediaType;
+        this.explanationMediaUrl = mediaUrl;
     }
 
     public String getCategory() {

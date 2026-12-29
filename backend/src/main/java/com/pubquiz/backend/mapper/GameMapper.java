@@ -55,6 +55,9 @@ public class GameMapper {
         if ("RESULTS_SHOWN".equals(game.getGameState())) {
             response.questionResult(new PlayerQuestionResult()
                     .correctAnswers(question.getCorrectAnswers())
+                    .explanation(question.getExplanation())
+                    .explanationMediaType(question.getExplanationMediaType())
+                    .explanationMediaUrl(question.getExplanationMediaUrl())
                     .leaderboard(game.getPlayers().stream()
                             .map(this::toPlayerResponse)
                             .toList()));
@@ -102,6 +105,9 @@ public class GameMapper {
         if ("RESULTS_SHOWN".equals(state) && session.currentQuestion() != null) {
             questionResult = new PlayerQuestionResult()
                     .correctAnswers(session.currentQuestion().getCorrectAnswers())
+                    .explanation(session.currentQuestion().getExplanation())
+                    .explanationMediaType(session.currentQuestion().getExplanationMediaType())
+                    .explanationMediaUrl(session.currentQuestion().getExplanationMediaUrl())
                     .leaderboard(game.getPlayers().stream()
                             .map(this::toPlayerResponse)
                             .toList());
