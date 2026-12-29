@@ -2,18 +2,23 @@
 
 QuizLive is a real-time multiplayer quiz platform inspired by games like Kahoot.
 
-A host starts a quiz on a computer, the questions are displayed on a large screen, and players join from their phones using a game code. Players answer on their own devices while the server manages the game state, answers, timer and scores.
+A host starts a quiz on a computer, the questions are displayed on a large screen, and players join from their phones using a game code. Players answer on their own devices while the server manages the game state, answers and scores. There is no time limit: the host decides when answering closes.
 
 The project is built as a learning project to explore modern frontend and backend development, real-time communication and full-stack application architecture.
 
-> **Status:** phases 0 to 12 and 14 to 15 are complete. The app works end to end on a local network, including on real phones. Phases 13 and 16 remain planned. See [Development Roadmap](#development-roadmap).
+> **Status:** phases 0 to 15 are complete. The app works end to end on a local network, including on real phones. Phase 16 (deployment) is in progress. See [Development Roadmap](#development-roadmap).
 
 ## Features
 
 ### Working
 
 * Host accounts: register, log in (JWT), log out
-* Quiz editor: create quizzes with multiple-choice questions
+* Quiz editor with these question types:
+  * multiple choice with one or more correct answers
+  * true/false (a shortcut button in the editor)
+  * ordering: players drag the items into the right order
+  * estimate: players type a number
+* Image, audio or video per question, shown on the large screen (uploads up to 50 MB)
 * "My Quizzes" overview, with a quick way to start a game from a quiz
 * Quiz storage in PostgreSQL
 * Games linked to a quiz, or to built-in demo questions when no quiz is chosen
@@ -22,24 +27,24 @@ The project is built as a learning project to explore modern frontend and backen
 * Each player receives a private, game-scoped UUID token on joining; answer submissions use that token instead of the player's public name
 * Player sessions, including answer state, are restored after a page refresh
 * Mobile-first player interface
-* Dedicated large-screen interface (wider layout, large game code and timer)
+* Dedicated large-screen interface (wider layout, large game code)
 * Host control panel
 * Real-time updates over WebSockets (STOMP)
-* Server-side countdown timer (20 seconds per question)
-* Answer locking when the timer ends, and one answer per player
+* No countdown: the host closes answering, and each player answers once
 * Answering closes early as soon as every player has answered, and all screens show this
 * The host shows the results and starts the next question as two separate actions
 * Player names are unique within a game (case-insensitive)
 * Final top 3 on the large screen and phones (plus your own rank on your phone), with answer time as tiebreaker
 * Server-side answer validation
-* Speed-based scoring: up to 1000 points, at least 100 for a correct answer, 0 for a wrong one
-* Result screen with the correct answer and a live leaderboard after every question
+* Fixed scoring of up to 1000 points per question, with partial points (see [Scoring](#scoring))
+* Result screen with the correct answer and a top 5 leaderboard with animated position changes after every question (your own rank and score on your phone)
 * Ownership checks: only the owner of a quiz or game can use it as host
 * Light and dark theme with a manual switch
 * After entering code and name, players pick one of 20 avatars (each only once; players after the 20th get a dice icon); shown in the lobby, standings and host page
-* Estimate questions: players type a number; closest gets 1000 points, then 750, 500, 250; an optional margin gives 0 points to guesses further off
 * Joker: twice per game a player can double their points for a round (consecutive questions in the same category), chosen on the round's first question
 * Confetti at the final standings
+* A QR code on the large screen that opens the join page with the game code filled in
+* The host page restores its game after a refresh
 * Categories: give questions a category with an optional image; a title card appears on the large screen when a new category starts (host clicks again to show the question)
 * Edit and delete quizzes, reorder questions and preview media in the editor
 * The host can remove a player in the lobby or between questions
@@ -52,11 +57,6 @@ The project is built as a learning project to explore modern frontend and backen
 
 ### Planned
 
-* QR code for joining games
-* Intermediate standings (top 5 plus the player's own rank)
-* Animations, including leaderboard animations
-* Extra question types and game modes (see Phase 13)
-* Handling of disconnects and other edge cases (see Phase 15)
 * Deployment (see Phase 16)
 
 ## Architecture
@@ -75,7 +75,7 @@ QuizLive consists of three clients connected to one backend.
                     │   Java Backend   │
                     │   Spring Boot    │
                     │                  │
-                    │   Game engine   │
+                    │   Game engine    │
                     │   REST API       │
                     │   WebSockets     │
                     │   Security (JWT) │
@@ -98,8 +98,8 @@ The backend is the authoritative source for the game state. Clients do not decid
 
 ### Design decisions
 
-* **Server-authoritative game logic.** Question order, timer, validation and scoring all live on the backend.
-* **The correct answer stays on the server** until the question has ended. Clients receive a reduced question object without it.
+* **Server-authoritative game logic.** Question order, validation and scoring all live on the backend.
+* **The correct answer stays on the server** until the host shows the results. Clients receive a reduced question object without it.
 * **Player answer authentication uses a private game-scoped UUID token.** The joining phone receives its token in the join response; player tokens and game ownership IDs are excluded from broadcast events.
 * **Contract-first API.** The REST API is described in an OpenAPI file, and the backend generates its API interfaces and models from it.
 * **REST for the starting state, WebSockets for live updates.** The large screen fetches the current game once and then follows events.
@@ -115,6 +115,8 @@ The backend is the authoritative source for the game state. Clients do not decid
 * React with Vite
 * JavaScript
 * React Router
+* `@dnd-kit` (drag and drop for ordering questions)
+* `qrcode.react` (join QR code)
 * Plain CSS with CSS variables (design tokens), mobile-first
 * STOMP over WebSockets (`@stomp/stompjs`)
 
@@ -129,7 +131,8 @@ The backend is the authoritative source for the game state. Clients do not decid
 
 ### Database
 
-* PostgreSQL, hosted on Neon
+* PostgreSQL, hosted on Neon (the default in `application.properties` is a local PostgreSQL; `local.properties` overrides it)
+* Uploaded media is stored as files in `backend/uploads/`, not in the database
 
 ### Hosting
 
@@ -142,7 +145,7 @@ The backend is the authoritative source for the game state. Clients do not decid
 * JUnit 5, Mockito and AssertJ (unit tests for the game and quiz services)
 * Integration tests with a running server, including WebSocket delivery over STOMP
 * A concurrency test for simultaneous answers
-* Playwright end-to-end tests for player-state recovery after refresh and WebSocket reconnect, host quiz/game creation, the host-screen-player game flow, join validation, and protected host routes
+* Playwright end-to-end tests for player-state recovery after refresh, the host-screen-player game flow, join validation and protected host routes
 
 ### Development
 
@@ -156,6 +159,9 @@ The backend is the authoritative source for the game state. Clients do not decid
 ```text
 quiz-live/
 │
+├── api/
+│   └── openapi.yaml      REST API contract
+│
 ├── backend/
 │   ├── src/
 │   │   ├── main/java/com/pubquiz/backend/
@@ -167,6 +173,7 @@ quiz-live/
 │   │   │   ├── config/       security, CORS, WebSocket
 │   │   │   └── exception/    custom exceptions and their HTTP status
 │   │   └── test/
+│   ├── Dockerfile        build for Render (context: repo root)
 │   └── pom.xml
 │
 ├── frontend/
@@ -176,6 +183,8 @@ quiz-live/
 │   │   ├── hooks/        state and logic per page
 │   │   ├── pages/
 │   │   └── ...
+│   ├── tests/e2e/        Playwright tests
+│   ├── firebase.json
 │   ├── package.json
 │   └── vite.config.js
 │
@@ -189,11 +198,11 @@ The exact structure may still change as the project develops.
 
 You need JDK 21, Maven and Node.js.
 
-1. **Database.** Keep the database on Neon. Update `backend/local.properties` (or copy `backend/local .properties.template` if it does not exist) with the Neon JDBC URL (including `?sslmode=require`), username, password and a JWT secret. Make sure the URL is not a localhost address. This file is ignored by Git.
+1. **Database.** Keep the database on Neon. Create `backend/local.properties` (copy `backend/local .properties.template`, note the space in that file name) with the Neon JDBC URL (including `?sslmode=require`), username, password, a JWT secret of at least 32 characters and the allowed origins (see [Allowed origins](#allowed-origins)). Make sure the URL is not a localhost address. This file is ignored by Git.
 2. **Backend.** In `backend/`, run `mvn spring-boot:run`. Run the tests with `mvn test`. The backend listens on port 8080 and connects to Neon; it does not require Docker.
 3. **Frontend.** The hosted frontend stays on Firebase. In a browser on the same computer as the backend, its production build uses `http://localhost:8080` for API and WebSocket requests. For local development, in `frontend/`, run `npm install` and then `npm run dev`; the app is served on port 5173.
 
-The Firebase frontend can use the local Maven backend only from a browser on that same computer. Players opening the Firebase site on other devices cannot reach your computer's `localhost`; they need a publicly reachable backend URL, configured as `VITE_API_URL` when building the frontend, and that URL's origin must be added to `ALLOWED_ORIGINS`.
+The Firebase frontend can use the local Maven backend only from a browser on that same computer. Players opening the Firebase site on other devices cannot reach your computer's `localhost`; they need a publicly reachable backend URL, configured as `VITE_API_URL` when building the frontend, and the frontend's origin must be listed in the backend's [allowed origins](#allowed-origins).
 
 ### Game night with a Cloudflare tunnel
 
@@ -208,7 +217,7 @@ The backend runs on a computer that stays on and awake. The host and players onl
    & "C:\Program Files (x86)\cloudflared\cloudflared.exe" tunnel --url http://localhost:8080
    ```
 3. Wait a few minutes, then check that the new `trycloudflare.com` address resolves: `nslookup <address without https://> 1.1.1.1`.
-4. Put `VITE_API_URL=https://<address>.trycloudflare.com` in `frontend/.env.production.local`.
+4. Check that `https://pubquiz-2026.web.app` is in the [allowed origins](#allowed-origins). Put `VITE_API_URL=https://<address>.trycloudflare.com` in `frontend/.env.production.local`.
 5. In `frontend/`, run `npm run build` and `firebase deploy --only hosting`.
 6. Open `https://pubquiz-2026.web.app`.
 
@@ -221,7 +230,7 @@ Backend and frontend run on the host computer. All players must be on the same W
 1. In `backend/`, run `mvn spring-boot:run`.
 2. In `frontend/`, run `npm run dev -- --host`.
 3. Find the computer's IPv4 address with `ipconfig`.
-4. Open `http://<IPv4 address>:5173` on the host computer, the large screen and the phones. A QR code for this address makes joining easier.
+4. Open `http://<IPv4 address>:5173` on the host computer, the large screen and the phones. The large screen shows a QR code for joining; open the screen via the IPv4 address too, because the QR code uses the address in the browser. Add `http://<IPv4 address>:5173` to the [allowed origins](#allowed-origins).
 
 If phones cannot connect, allow Node.js and Java through the Windows firewall for private networks.
 
@@ -229,7 +238,13 @@ If phones cannot connect, allow Node.js and Java through the Windows firewall fo
 
 The dev server is reachable from other devices on the same network. Open `http://<ip-of-your-computer>:5173` on the phone. The frontend takes the backend address from the address the page was opened with, so the same code works on `localhost` and on a local IP address.
 
-The backend only accepts requests from `localhost` and `192.168.*.*` on port 5173. That is meant for development and must be replaced with the real domain when deploying (Phase 16).
+### Allowed origins
+
+The backend only accepts requests from the origins in `app.allowed-origins`. `application.properties` currently lists `localhost:5173` and two specific local IP addresses, **not** the Firebase site. Set your own list in `backend/local.properties`, which overrides it, and restart the backend:
+
+```properties
+app.allowed-origins=http://localhost:5173,http://<IPv4 address>:5173,https://pubquiz-2026.web.app
+```
 
 ## How the Game Works
 
@@ -243,7 +258,7 @@ Game Code: 482731
 
 ### 2. Players join
 
-Players open QuizLive on their phones and enter the game code and a name. No account is needed. The join response gives that phone a private UUID token for this game; the token is not included in the public player list or WebSocket events.
+Players scan the QR code on the large screen, or open QuizLive and type the game code. They enter a name and pick an avatar. No account is needed. The join response gives that phone a private UUID token for this game; the token is not included in the public player list or WebSocket events.
 
 ```text
 Game Code
@@ -259,34 +274,32 @@ The host panel and the large screen update in real time as players join.
 
 ### 3. The host starts a question
 
-The large screen shows the question and the answers. The player's phone shows the question with large answer buttons.
-
-```text
-What is the capital of France?
-
-Amsterdam     Paris
-Madrid        Rome
-
-20 seconds
-```
+If the question starts a new category, the large screen first shows a title card and the host clicks again. The large screen then shows the question, its media and the answers. The player's phone shows the question with the matching input: answer buttons, a drag-and-drop list or a number field.
 
 ### 4. Players answer
 
-A player taps an answer. The phone sends the selected answer with its private player token, rather than identifying itself by name. It then shows that the answer was sent while it waits for the others. Each player can answer once per question.
+With one correct answer, a tap sends it immediately. Otherwise the player selects, orders or types, and presses send. The phone identifies itself with its private player token, not by name. Each player can answer once per question.
 
 ### 5. The server processes the answers
 
-The backend checks that:
-
-* the game exists and the submitted player token belongs to a player in that game
-* a question is active
-* the player has not answered yet
-
-A correct answer scores more points the faster it arrives. When the deadline passes, or when every player has answered, the server closes answering.
+The backend checks that the game exists, a question is active, the token belongs to a player in that game, that player has not answered yet and the answer fits the question type. Answering closes when every player has answered, or when the host presses "Sluit antwoorden".
 
 ### 6. Results
 
-Once answering is closed, the large screen and the phones show this. The host then chooses to show the results. The large screen shows the correct answer and the leaderboard, and each phone shows whether the player was right ("No answer" if they did not answer) and their total score. Only then can the host start the next question. After the last question, the final top 3 is shown.
+The host then chooses to show the results. The large screen shows the correct answer and the top 5 (for estimate questions also every guess), and each phone shows the result, points, rank and total score. Only then can the host start the next question. After the last question, the final top 3 is shown.
+
+## Scoring
+
+Speed does not affect points.
+
+| Question type | Points |
+| --- | --- |
+| One correct answer | 1000 if correct, otherwise 0 |
+| Several correct answers | 1000 × (right − wrong) / number of correct answers, never below 0; if not every correct answer is picked, this gives partial points |
+| Ordering | 1000 × share of items in the right position |
+| Estimate | closest 1000, then 750, 500, 250; equal distance scores equally; outside the margin 0 |
+
+A joker doubles the points. It can only be played on the first question of a round (consecutive questions in the same category) and lasts for that round; each player has two. Without categories, every question is its own round. On equal scores, the lower total answer time ranks higher (estimate questions do not count towards this time).
 
 ## Game State
 
@@ -295,8 +308,8 @@ LOBBY
   │  host starts a question
   ▼
 QUESTION_ACTIVE ◄───────────────┐
-  │  timer ends, or all players │
-  │  have answered              │
+  │  all players answered, or   │
+  │  host closes answering      │
   ▼                             │
 QUESTION_ENDED (answering closed)
   │  host shows the results     │
@@ -307,7 +320,7 @@ RESULTS_SHOWN ──────────────────┘  host st
 GAME_FINISHED (broadcast to all clients)
 ```
 
-The backend controls these states so that all connected clients stay in sync. Starting a question is only allowed from `LOBBY` or `RESULTS_SHOWN`.
+The backend controls these states so that all connected clients stay in sync. Starting a question is only allowed from `LOBBY` or `RESULTS_SHOWN`. A category title card does not change the state.
 
 ## Real-Time Communication
 
@@ -328,6 +341,8 @@ Events in use:
 
 ```text
 PLAYER_JOINED
+PLAYER_REMOVED
+CATEGORY_STARTED      (title card for a new category)
 QUESTION_STARTED
 ANSWER_SUBMITTED
 ANSWERING_CLOSED      (no more answers, results not shown yet)
@@ -346,9 +361,9 @@ The project is developed in phases. ✅ means done.
 * ✅ **Phase 4, Host, Player and Screen.** Routing and separate pages.
 * ✅ **Phase 5, WebSockets.** STOMP and a reusable socket hook.
 * ✅ **Phase 6, Game flow.** Server-authoritative questions and answers.
-* ✅ **Phase 7, Timer.** Server-controlled question timer.
+* ✅ **Phase 7, Timer.** Server-controlled question timer (removed again in phase 13).
 * ✅ **Phase 7.5, Contract-first API and frontend refactor.** OpenAPI contract, an `api/` layer, hooks and small view components.
-* ✅ **Phase 8, Scoring.** Speed-based scores and leaderboard.
+* ✅ **Phase 8, Scoring.** Scores and leaderboard (speed-based at first, fixed points since phase 13).
 * ✅ **Phase 9, Quiz editor.** Hosts can create quizzes.
 * ✅ **Phase 10, Database.** PostgreSQL with JPA for quizzes, questions, games, players and scores.
 * ✅ **Phase 11, Authentication.** Host accounts with JWT, host-only endpoints, "My Quizzes".
@@ -360,15 +375,15 @@ The project is developed in phases. ✅ means done.
   * Clear error messages, guarded game states, a quiz loaded on the host page, and a return to the original page after logging in
   * The question ends early when everyone has answered
   * Tested on a real phone
-
-  Still open from this phase: animations and leaderboard animations.
-* ⬜ **Phase 13, Additional features.** Possible additions: image and music questions, true/false questions, teams, QR-code joining, random questions and answer order, categories, difficulty levels, bonus questions, avatars, power-ups.
+* ✅ **Phase 13, Additional features.** Media questions, several correct answers, ordering, true/false and estimate questions, categories, avatars, jokers, QR-code joining, quiz edit/export/import and animations. No question timer.
 * ✅ **Phase 14, Testing.** Backend logic, REST endpoints, WebSocket communication, state transitions, scoring and many simultaneous players, including a real concurrency test.
-* ✅ **Phase 15, Security and error handling.** Per-game player-token authentication, excluding player tokens/game ownership IDs from broadcast events, player-state recovery after refresh and WebSocket reconnect, and rejection of late, repeated and invalid answers.
-* ⬜ **Phase 16, Deployment.** Frontend, backend and database hosting, environment variables, HTTPS, production WebSockets and a strict CORS configuration.
+* ✅ **Phase 15, Security and error handling.** Per-game player-token authentication, excluding player tokens/game ownership IDs from broadcast events, player-state recovery after refresh and WebSocket reconnect, and rejection of answers after closing, repeated and invalid answers.
+* ⬜ **Phase 16, Deployment (in progress).** Done: frontend on Firebase, database on Neon, a backend Dockerfile. Open: permanent backend hosting, production allowed origins and persistent media storage.
 
 ## Known Issues and Next Steps
 
+* The `ALLOWED_ORIGINS` environment variable is not read: that line in `application.properties` is commented out.
+* The home page still has a "Screen (test)" link to a fixed game code.
 * `backend/uploads/` is not in Git: back it up, or export the quiz (the export includes the media).
 * Exporting or importing may fail for quizzes with hundreds of MB of media.
 * Browsers can block audio and video autoplay until you have clicked on the large screen once.
