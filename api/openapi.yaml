@@ -197,6 +197,23 @@ paths:
         '409':
           description: Het spel is niet in de status QUESTION_ENDED
 
+  /api/games/{code}/show-standings:
+    post:
+      tags: [games]
+      operationId: showStandings
+      summary: Host toont de stand op het grote scherm
+      parameters:
+        - $ref: '#/components/parameters/GameCode'
+      responses:
+        '200':
+          description: Seintje verstuurd naar het scherm
+        '404':
+          description: Spel niet gevonden
+        '403':
+          description: Dit onderdeel is van een andere host
+        '409':
+          description: Het spel is niet in de status RESULTS_SHOWN
+
   /api/games/{code}/answer:
     post:
       tags: [games]

@@ -1,7 +1,17 @@
 import Leaderboard from "./Leaderboard";
 import MediaPlayer from "./MediaPlayer";
 
-function ResultView({ questionResult, isOrder, isOpen, gameCode }) {
+function ResultView({ questionResult, isOrder, isOpen, showStandings, gameCode }) {
+  // Na "Toon stand" bij de host blijft alleen de stand over
+  if (isOpen && showStandings) {
+    return (
+      <div className="screen-page">
+        <h2>Stand:</h2>
+        <Leaderboard gameCode={gameCode} players={questionResult.leaderboard} />
+      </div>
+    );
+  }
+
   return (
     <div className="screen-page">
       <h2>Correct antwoord:</h2>
@@ -15,8 +25,13 @@ function ResultView({ questionResult, isOrder, isOpen, gameCode }) {
       )}
       {questionResult.explanation && <p className="explanation">{questionResult.explanation}</p>}
       <MediaPlayer type={questionResult.explanationMediaType} url={questionResult.explanationMediaUrl} />
-      <h3>Stand:</h3>
-      <Leaderboard gameCode={gameCode} players={questionResult.leaderboard} />
+      {/* Bij een open vraag komt de stand pas als de host erom vraagt */}
+      {!isOpen && (
+        <>
+          <h3>Stand:</h3>
+          <Leaderboard gameCode={gameCode} players={questionResult.leaderboard} />
+        </>
+      )}
     </div>
   );
 }

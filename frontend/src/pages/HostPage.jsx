@@ -2,7 +2,7 @@ import Avatar from "../components/Avatar";
 import { useCallback, useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import useGameSocket from "../useGameSocket";
-import { createGame, getGame, startNextQuestion, removePlayer, showResults, closeAnswers } from "../api/gameApi";
+import { createGame, getGame, startNextQuestion, removePlayer, showResults, showStandings, closeAnswers } from "../api/gameApi";
 import { describeGameError } from "../api/GameErrors";
 import useHostQuiz from "../hooks/useHostQuiz";
 
@@ -20,6 +20,7 @@ function HostPage() {
   // "idle" | "active" | "closed" | "results"
   const [phase, setPhase] = useState("idle");
   const [category, setCategory] = useState(null);
+  const [standingsShown, setStandingsShown] = useState(false);
   // Spel onthouden, zodat de host na verversen of een weggevallen verbinding verder kan.
   // localStorage: telefoons gooien een tabblad op de achtergrond soms weg.
   const storageKey = `pubquiz_host_game_${quizId ?? "demo"}`;
@@ -70,6 +71,7 @@ function HostPage() {
       setCategory(null);
       setCurrentQuestion(event.payload);
       setPhase("active");
+      setStandingsShown(false);
     }
 
     if (event.type === "ANSWERING_CLOSED") {
@@ -146,6 +148,16 @@ function HostPage() {
     return runAction(() => showResults(game.gameCode));
   }
 
+  // Bij een open vraag eerst de stand tonen, daarna pas verder
+  const standingsPending = phase === "results" && currentQuestion?.open && !standingsShown;
+
+  function handleShowStandings() {
+    return runAction(async () => {
+      await showStandings(game.gameCode);
+      setStandingsShown(true);
+    });
+  }
+
   if (!game) {
     return (
       <div className="host-page">
@@ -213,7 +225,12 @@ function HostPage() {
           Toon resultaten
         </button>
       )}
-      {(phase === "idle" || phase === "results") && (
+      {standingsPending && (
+        <button onClick={handleShowStandings} disabled={busy}>
+          Toon stand
+        </button>
+      )}
+      {(phase === "idle" || phase === "results") && !standingsPending && (
         <button onClick={handleNextQuestion} disabled={busy}>
           {category ? "Toon vraag" : "Volgende vraag"}
         </button>

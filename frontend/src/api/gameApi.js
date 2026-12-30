@@ -69,6 +69,10 @@ export function showResults(gameCode) {
   return request(`/games/${gameCode}/show-results`, { method: "POST" });
 }
 
+export function showStandings(gameCode) {
+  return request(`/games/${gameCode}/show-standings`, { method: "POST" });
+}
+
 export function getPlayerSession(gameCode, playerToken) {
   return request(`/games/${gameCode}/players/session`, {
     headers: { "X-Player-Token": playerToken },

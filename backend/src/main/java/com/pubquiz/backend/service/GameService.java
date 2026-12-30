@@ -254,7 +254,7 @@ public class GameService {
                                 .sorted(Comparator.comparing(p -> distance(p, toNumber(question.getCorrectAnswer()))))
                                 .map(p -> new Guess(p.getName(), p.getSubmittedAnswers().get(0)
                                         + (withinMargin(question, distance(p, toNumber(question.getCorrectAnswer())))
-                                                ? "" : " (buiten de marge)")))
+                                                ? "" : " ✗")))
                                 .toList()
                         : question.isOpen()
                         ? answeredPlayers(game).stream()
@@ -382,6 +382,25 @@ public class GameService {
     }
     
     public record PlayerSessionSnapshot(Game game, Player player, Question currentQuestion) {
+    }
+
+    // Alleen een seintje voor het grote scherm; aan het spel verandert niets
+    @Transactional
+    public boolean showStandings(String gameCode, String hostId) {
+        Game game = gameRepository.findForUpdate(gameCode).orElse(null);
+
+        if (game == null) {
+            return false;
+        }
+        if (!game.isOwnedBy(hostId)) {
+            throw new ForbiddenException();
+        }
+        if (!game.getGameState().equals("RESULTS_SHOWN")) {
+            throw new InvalidGameStateException();
+        }
+
+        broadcast(gameCode, "STANDINGS_SHOWN", "");
+        return true;
     }
 
     private void endQuestion(String gameCode, Game game) {

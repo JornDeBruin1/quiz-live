@@ -10,6 +10,7 @@ function useScreenState(gameCode) {
   const [finalStandings, setFinalStandings] = useState(null);
   const [answeringClosed, setAnsweringClosed] = useState(false);
 
+  const [showStandings, setShowStandings] = useState(false);
   const [categoryIntro, setCategoryIntro] = useState(null);
 
   const applySnapshot = useCallback((snapshot) => {
@@ -50,11 +51,14 @@ function useScreenState(gameCode) {
       setQuestionResult(null);
       setFinalStandings(null);
       setAnsweringClosed(false);
+      setShowStandings(false);
     }
 
     if (event.type === "ANSWERING_CLOSED") {
       setAnsweringClosed(true);
     }
+
+    if (event.type === "STANDINGS_SHOWN") setShowStandings(true);
 
     if (event.type === "QUESTION_ENDED") {
       setQuestionResult(event.payload);
@@ -81,6 +85,7 @@ function useScreenState(gameCode) {
     finalStandings,
     answeringClosed,
     categoryIntro,
+    showStandings,
     socketConnected,
   };
 }

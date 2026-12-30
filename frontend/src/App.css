@@ -694,3 +694,15 @@ button:not(:disabled):active, .button-link:active, .back-link:active { transform
   border: 2px solid var(--color-border);
   border-radius: var(--radius);
 }
+
+/* Video vult het grote scherm, ook als het bestand zelf klein is */
+.screen-page video.question-media {
+  width: 100%;
+  height: 65vh;
+  object-fit: contain;
+}
+
+/* Bij het resultaat iets lager, zodat antwoord en stand ook passen */
+.screen-page:has(.correct-answer) video.question-media {
+  height: 45vh;
+}

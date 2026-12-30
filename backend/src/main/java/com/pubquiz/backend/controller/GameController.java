@@ -102,6 +102,13 @@ public class GameController implements GamesApi {
     }
 
     @Override
+    public ResponseEntity<Void> showStandings(String code) {
+        return gameService.showStandings(code, currentHost.id())
+                ? ResponseEntity.ok().build()
+                : ResponseEntity.notFound().build();
+    }
+
+    @Override
     public ResponseEntity<Void> closeAnswers(String code) {
         boolean success = gameService.closeAnswers(code, currentHost.id());
 

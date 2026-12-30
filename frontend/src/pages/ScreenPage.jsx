@@ -9,7 +9,7 @@ import FinalStandingsView from "../components/FinalStandingsView";
 
 function ScreenPage() {
   const { gameCode } = useParams();
-  const { game, error, currentQuestion, questionResult, finalStandings, answeringClosed, categoryIntro, socketConnected } = useScreenState(gameCode);
+  const { game, error, currentQuestion, questionResult, finalStandings, answeringClosed, categoryIntro, showStandings, socketConnected } = useScreenState(gameCode);
 
   if (error && !game) {
     return <p>Spel niet gevonden voor gamecode {gameCode}</p>;
@@ -29,7 +29,7 @@ function ScreenPage() {
   }
 
   if (questionResult) {
-    return <ResultView questionResult={questionResult} isOrder={currentQuestion.order} isOpen={currentQuestion.open} gameCode={gameCode} />;
+    return <ResultView questionResult={questionResult} isOrder={currentQuestion.order} isOpen={currentQuestion.open} showStandings={showStandings} gameCode={gameCode} />;
   }
 
   return (
