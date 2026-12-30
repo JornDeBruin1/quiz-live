@@ -188,4 +188,18 @@ public class Game {
     public boolean hasPlayerNamed(String name) {
         return players.stream().anyMatch(p -> p.getName().equalsIgnoreCase(name));
     }
+
+    // Aantal stemmen per antwoord, alleen bij meerkeuze (zonder namen)
+    public java.util.Map<String, Integer> getAnswerCounts(Question question) {
+        java.util.Map<String, Integer> counts = new java.util.LinkedHashMap<>();
+        if (question.isOpen() || question.isEstimate() || question.isOrder()) {
+            return counts;
+        }
+        question.getAnswers().forEach(answer -> counts.put(answer, 0));
+        getPlayers().stream()
+                .filter(player -> hasPlayerAnswered(player.getToken()))
+                .flatMap(player -> player.getSubmittedAnswers().stream())
+                .forEach(answer -> counts.computeIfPresent(answer, (key, count) -> count + 1));
+        return counts;
+    }
 }

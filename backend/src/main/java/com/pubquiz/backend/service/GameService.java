@@ -264,7 +264,8 @@ public class GameService {
                         : List.of(),
                 question.getExplanation(),
                 question.getExplanationMediaType(),
-                question.getExplanationMediaUrl()
+                question.getExplanationMediaUrl(),
+                game.getAnswerCounts(question)
         );
         broadcast(gameCode, "QUESTION_ENDED", result);
 
@@ -498,7 +499,8 @@ public class GameService {
     }
 
     private record QuestionResult(List<String> correctAnswers, List<Player> leaderboard, List<Guess> guesses,
-                                  String explanation, String explanationMediaType, String explanationMediaUrl) {
+                                  String explanation, String explanationMediaType, String explanationMediaUrl,
+                                  java.util.Map<String, Integer> answerCounts) {
     }
 
     private record Guess(String name, String value) {

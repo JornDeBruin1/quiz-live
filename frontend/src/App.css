@@ -706,3 +706,8 @@ button:not(:disabled):active, .button-link:active, .back-link:active { transform
 .screen-page:has(.correct-answer) video.question-media {
   height: 45vh;
 }
+
+/* Staafgrafiek met stemmen per antwoord */
+.answer-chart { max-width: 40rem; margin: var(--space-4) auto; padding: 0; list-style: none; }
+.answer-chart li { display: grid; grid-template-columns: 1fr 1fr 3ch; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); text-align: left; overflow-wrap: anywhere; }
+.answer-chart .bar { height: 1.5rem; background: var(--color-accent); border-radius: var(--radius); }

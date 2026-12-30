@@ -848,6 +848,10 @@ components:
           type: array
           items:
             type: string
+        answerCounts:
+          type: object
+          additionalProperties:
+            type: integer
         leaderboard:
           type: array
           items:

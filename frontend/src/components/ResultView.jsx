@@ -1,7 +1,8 @@
+import AnswerChart from "./AnswerChart";
 import Leaderboard from "./Leaderboard";
 import MediaPlayer from "./MediaPlayer";
 
-function ResultView({ questionResult, isOrder, isOpen, showStandings, gameCode }) {
+function ResultView({ questionResult, isOrder, isOpen, showStandings, gameCode, answers }) {
   // Na "Toon stand" bij de host blijft alleen de stand over
   if (isOpen && showStandings) {
     return (
@@ -16,6 +17,7 @@ function ResultView({ questionResult, isOrder, isOpen, showStandings, gameCode }
     <div className="screen-page">
       <h2>Correct antwoord:</h2>
       <p className="correct-answer">{isOpen ? questionResult.correctAnswers[0] : questionResult.correctAnswers.join(", ")}</p>
+      <AnswerChart answers={answers} counts={questionResult.answerCounts} />
       {questionResult.guesses?.length > 0 && (
         <ol className="leaderboard">
           {questionResult.guesses.map((g) => (

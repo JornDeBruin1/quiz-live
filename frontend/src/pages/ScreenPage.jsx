@@ -29,7 +29,7 @@ function ScreenPage() {
   }
 
   if (questionResult) {
-    return <ResultView questionResult={questionResult} isOrder={currentQuestion.order} isOpen={currentQuestion.open} showStandings={showStandings} gameCode={gameCode} />;
+    return <ResultView questionResult={questionResult} isOrder={currentQuestion.order} isOpen={currentQuestion.open} showStandings={showStandings} gameCode={gameCode} answers={currentQuestion.answers} />;
   }
 
   return (

@@ -56,6 +56,7 @@ public class GameMapper {
         if ("RESULTS_SHOWN".equals(game.getGameState())) {
             response.questionResult(new PlayerQuestionResult()
                     .correctAnswers(question.getCorrectAnswers())
+                    .answerCounts(game.getAnswerCounts(question))
                     .explanation(question.getExplanation())
                     .explanationMediaType(question.getExplanationMediaType())
                     .explanationMediaUrl(question.getExplanationMediaUrl())
