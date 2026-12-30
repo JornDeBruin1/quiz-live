@@ -48,6 +48,8 @@ function useScreenState(gameCode) {
     if (event.type === "QUESTION_STARTED") {
       setCategoryIntro(null);
       setCurrentQuestion(event.payload);
+      // Het event bevat geen vraagnummer, dus tellen we zelf mee
+      setGame((previous) => previous && { ...previous, currentQuestionIndex: previous.currentQuestionIndex + 1 });
       setQuestionResult(null);
       setFinalStandings(null);
       setAnsweringClosed(false);

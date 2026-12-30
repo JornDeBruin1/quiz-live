@@ -35,6 +35,7 @@ function ScreenPage() {
   return (
     <QuestionView
       currentQuestion={currentQuestion}
+      questionNumber={game.currentQuestionIndex + 1}
       answeringClosed={answeringClosed}
     />
   );

@@ -1,9 +1,9 @@
 import MediaPlayer from "./MediaPlayer";
 
-function QuestionView({ currentQuestion, answeringClosed }) {
+function QuestionView({ currentQuestion, questionNumber, answeringClosed }) {
   return (
     <div className="screen-page">
-      <h2>{currentQuestion.text}</h2>
+      <h2>{questionNumber}. {currentQuestion.text}</h2>
       <MediaPlayer type={currentQuestion.mediaType} url={currentQuestion.mediaUrl} />
       {currentQuestion.open && <p>Typ het antwoord op je telefoon!</p>}
       {currentQuestion.estimate && <p>Schat het getal op je telefoon!</p>}
