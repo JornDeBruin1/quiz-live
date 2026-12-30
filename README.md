@@ -18,6 +18,7 @@ The project is built as a learning project to explore modern frontend and backen
   * true/false (a shortcut button in the editor)
   * ordering: players drag the items into the right order
   * estimate: players type a number
+  * open: players type a short answer
 * Image, audio or video per question, shown on the large screen (uploads up to 50 MB)
 * "My Quizzes" overview, with a quick way to start a game from a quiz
 * Quiz storage in PostgreSQL
@@ -38,6 +39,9 @@ The project is built as a learning project to explore modern frontend and backen
 * Server-side answer validation
 * Fixed scoring of up to 1000 points per question, with partial points (see [Scoring](#scoring))
 * Result screen with the correct answer and a top 5 leaderboard with animated position changes after every question (your own rank and score on your phone)
+* After a multiple choice or true/false question, a bar chart on the large screen shows how many players picked each answer (no names)
+* For multiple choice, true/false and open questions the standings appear only when the host clicks "Toon stand"
+* The question number is shown before the question on the large screen
 * Ownership checks: only the owner of a quiz or game can use it as host
 * Light and dark theme with a manual switch
 * After entering code and name, players pick one of 20 avatars (each only once; players after the 20th get a dice icon); shown in the lobby, standings and host page
@@ -216,12 +220,12 @@ The backend runs on a computer that stays on and awake. The host and players onl
    ```powershell
    & "C:\Program Files (x86)\cloudflared\cloudflared.exe" tunnel --url http://localhost:8080
    ```
-3. Wait a few minutes, then check that the new `trycloudflare.com` address resolves: `nslookup <address without https://> 1.1.1.1`.
+3. Check that the new `trycloudflare.com` address resolves: `nslookup <address without https://> 8.8.8.8`. This can take more than 20 minutes ([cloudflared issue 1835](https://github.com/cloudflare/cloudflared/issues/1835)). Keep the tunnel open and check again every few minutes; a restart gives a new address and the wait starts over.
 4. Check that `https://pubquiz-2026.web.app` is in the [allowed origins](#allowed-origins). Put `VITE_API_URL=https://<address>.trycloudflare.com` in `frontend/.env.production.local`.
 5. In `frontend/`, run `npm run build` and `firebase deploy --only hosting`.
 6. Open `https://pubquiz-2026.web.app`.
 
-Restarting the tunnel gives a new address, so repeat steps 3 to 5. Quick tunnels have no uptime guarantee. Pause Windows updates for the evening.
+Restarting the tunnel gives a new address, so repeat steps 3 to 5. Quick tunnels have no uptime guarantee, so start the tunnel at least an hour before the game. Pause Windows updates for the evening.
 
 ### Backup: running locally over Wi-Fi
 
@@ -274,7 +278,7 @@ The host panel and the large screen update in real time as players join.
 
 ### 3. The host starts a question
 
-If the question starts a new category, the large screen first shows a title card and the host clicks again. The large screen then shows the question, its media and the answers. The player's phone shows the question with the matching input: answer buttons, a drag-and-drop list or a number field.
+If the question starts a new category, the large screen first shows a title card and the host clicks again. The large screen then shows the question, its media and the answers. The player's phone shows the question with the matching input: answer buttons, a drag-and-drop list, a text field or a number field.
 
 ### 4. Players answer
 
@@ -286,7 +290,7 @@ The backend checks that the game exists, a question is active, the token belongs
 
 ### 6. Results
 
-The host then chooses to show the results. The large screen shows the correct answer and the top 5 (for estimate questions also every guess), and each phone shows the result, points, rank and total score. Only then can the host start the next question. After the last question, the final top 3 is shown.
+The host then chooses to show the results. The large screen shows the correct answer, and each phone shows the result, points, rank and total score. For multiple choice and true/false questions the screen also shows the number of votes per answer, and for open and estimate questions every answer with the player's name. For multiple choice, true/false and open questions the host then clicks "Toon stand" to show the top 5; for ordering and estimate questions the top 5 is shown right away. Only then can the host start the next question. After the last question, the final top 3 is shown.
 
 ## Scoring
 
@@ -297,6 +301,7 @@ Speed does not affect points.
 | One correct answer | 1000 if correct, otherwise 0 |
 | Several correct answers | 1000 × (right − wrong) / number of correct answers, never below 0; if not every correct answer is picked, this gives partial points |
 | Ordering | 1000 × share of items in the right position |
+| Open | 1000 if the answer matches, otherwise 0 |
 | Estimate | closest 1000, then 750, 500, 250; equal distance scores equally; outside the margin 0 |
 
 A joker doubles the points. It can only be played on the first question of a round (consecutive questions in the same category) and lasts for that round; each player has two. Without categories, every question is its own round. On equal scores, the lower total answer time ranks higher (estimate questions do not count towards this time).
@@ -346,7 +351,8 @@ CATEGORY_STARTED      (title card for a new category)
 QUESTION_STARTED
 ANSWER_SUBMITTED
 ANSWERING_CLOSED      (no more answers, results not shown yet)
-QUESTION_ENDED        (sent when the host shows the results: correct answer and leaderboard)
+QUESTION_ENDED        (sent when the host shows the results: correct answer, vote counts and leaderboard)
+STANDINGS_SHOWN       (the host clicked "Toon stand")
 GAME_FINISHED
 ```
 
@@ -387,6 +393,7 @@ The project is developed in phases. ✅ means done.
 * Exporting or importing may fail for quizzes with hundreds of MB of media.
 * Browsers can block audio and video autoplay until you have clicked on the large screen once.
 * Don't edit or delete a quiz while a game using it is running.
+* Refreshing the large screen after "Toon stand" shows the answers again, not the standings.
 * Refreshing the large screen during a category card hides the card; click on to the question.
 * If a login token expires while a page is open, the user is sent to the login page but not back to the page they were on afterwards.
 
