@@ -707,7 +707,8 @@ button:not(:disabled):active, .button-link:active, .back-link:active { transform
   height: 45vh;
 }
 
-/* Staafgrafiek met stemmen per antwoord */
-.answer-chart { max-width: 40rem; margin: var(--space-4) auto; padding: 0; list-style: none; }
-.answer-chart li { display: grid; grid-template-columns: 1fr 1fr 3ch; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); text-align: left; overflow-wrap: anywhere; }
-.answer-chart .bar { height: 1.5rem; background: var(--color-accent); border-radius: var(--radius); }
+/* Staafgrafiek met stemmen per antwoord, leesbaar van achter in de zaal */
+.answer-chart { width: min(75rem, 92vw); margin: var(--space-5) 0; margin-left: 50%; transform: translateX(-50%); padding: 0; list-style: none; }
+.answer-chart li { display: grid; grid-template-columns: 2fr 3fr 3ch; align-items: center; gap: var(--space-4); margin-bottom: var(--space-4); font-size: var(--font-size-xl); text-align: left; overflow-wrap: anywhere; }
+.answer-chart .bar { height: 3rem; background: var(--color-accent); border-radius: var(--radius); }
+.answer-chart strong { font-size: var(--font-size-2xl); }

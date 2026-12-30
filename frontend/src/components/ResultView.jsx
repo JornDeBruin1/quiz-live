@@ -3,8 +3,11 @@ import Leaderboard from "./Leaderboard";
 import MediaPlayer from "./MediaPlayer";
 
 function ResultView({ questionResult, isOrder, isOpen, showStandings, gameCode, answers }) {
+  // Open en meerkeuze: eerst de antwoorden, de stand pas als de host erom vraagt
+  const standingsLater = !isOrder && (isOpen || Object.keys(questionResult.answerCounts ?? {}).length > 0);
+
   // Na "Toon stand" bij de host blijft alleen de stand over
-  if (isOpen && showStandings) {
+  if (standingsLater && showStandings) {
     return (
       <div className="screen-page">
         <h2>Stand:</h2>
@@ -27,8 +30,7 @@ function ResultView({ questionResult, isOrder, isOpen, showStandings, gameCode, 
       )}
       {questionResult.explanation && <p className="explanation">{questionResult.explanation}</p>}
       <MediaPlayer type={questionResult.explanationMediaType} url={questionResult.explanationMediaUrl} />
-      {/* Bij een open vraag komt de stand pas als de host erom vraagt */}
-      {!isOpen && (
+      {!standingsLater && (
         <>
           <h3>Stand:</h3>
           <Leaderboard gameCode={gameCode} players={questionResult.leaderboard} />

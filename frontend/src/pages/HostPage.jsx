@@ -149,7 +149,7 @@ function HostPage() {
   }
 
   // Bij een open vraag eerst de stand tonen, daarna pas verder
-  const standingsPending = phase === "results" && currentQuestion?.open && !standingsShown;
+  const standingsPending = phase === "results" && !currentQuestion?.estimate && !currentQuestion?.order && !standingsShown;
 
   function handleShowStandings() {
     return runAction(async () => {

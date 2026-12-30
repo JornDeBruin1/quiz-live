@@ -97,7 +97,9 @@ test("host creates a quiz and runs it with a player and screen", async ({
 
   await expect(player.getByRole("status")).toContainText("Goed!");
   await expect(screen.getByText("Correct antwoord:")).toBeVisible();
-  await expect(screen.getByText("Answer A", { exact: true })).toBeVisible();
+  await expect(screen.locator(".correct-answer")).toHaveText("Answer A");
+  await page.getByRole("button", { name: "Toon stand" }).click();
+  await expect(screen.getByRole("heading", { name: "Stand:" })).toBeVisible();
 
   await page.getByRole("button", { name: "Volgende vraag" }).click();
   await expect(player.getByRole("heading", { name: "Quiz afgelopen!" })).toBeVisible();
