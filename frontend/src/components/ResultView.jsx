@@ -1,8 +1,15 @@
 import AnswerChart from "./AnswerChart";
 import Leaderboard from "./Leaderboard";
 import MediaPlayer from "./MediaPlayer";
+import { formatNumber } from "../utils/numberFormat";
 
-function ResultView({ questionResult, isOrder, isOpen, showStandings, gameCode, answers }) {
+// Een schatting buiten de marge heeft " ✗" achter het getal
+function formatGuess(value) {
+  const [number, ...mark] = value.split(" ");
+  return [formatNumber(number), ...mark].join(" ");
+}
+
+function ResultView({ questionResult, isOrder, isOpen, isEstimate, showStandings, gameCode, answers }) {
   // Open en meerkeuze: eerst de antwoorden, de stand pas als de host erom vraagt
   const standingsLater = !isOrder && (isOpen || Object.keys(questionResult.answerCounts ?? {}).length > 0);
 
@@ -19,12 +26,12 @@ function ResultView({ questionResult, isOrder, isOpen, showStandings, gameCode, 
   return (
     <div className="screen-page">
       <h2>Correct antwoord:</h2>
-      <p className="correct-answer">{isOpen ? questionResult.correctAnswers[0] : questionResult.correctAnswers.join(", ")}</p>
+      <p className="correct-answer">{isOpen ? questionResult.correctAnswers[0] : isEstimate ? formatNumber(questionResult.correctAnswers[0]) : questionResult.correctAnswers.join(", ")}</p>
       <AnswerChart answers={answers} counts={questionResult.answerCounts} />
       {questionResult.guesses?.length > 0 && (
         <ol className="leaderboard">
           {questionResult.guesses.map((g) => (
-            <li key={g.name}><span className="name">{g.name}</span><span>{g.value}</span></li>
+            <li key={g.name}><span className="name">{g.name}</span><span>{isEstimate ? formatGuess(g.value) : g.value}</span></li>
           ))}
         </ol>
       )}

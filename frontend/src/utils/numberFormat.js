@@ -4,3 +4,8 @@ export function addThousandsDots(input) {
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   return [grouped, ...decimals].join(",");
 }
+
+// Voor opgeslagen getallen: daar kan een punt het decimaalteken zijn
+export function formatNumber(value) {
+  return addThousandsDots(value.replace(".", ","));
+}

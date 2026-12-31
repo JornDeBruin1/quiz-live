@@ -1,4 +1,5 @@
 import { rankPlayers } from "../utils/standings";
+import { formatNumber } from "../utils/numberFormat";
 
 function PlayerResultView({ questionResult, selectedAnswers, playerName, isOrder, isEstimate, isOpen }) {
   const { correctAnswers } = questionResult;
@@ -29,7 +30,7 @@ function PlayerResultView({ questionResult, selectedAnswers, playerName, isOrder
   }
 
   if (isEstimate) {
-    bannerText = answered ? `Jouw schatting: ${selectedAnswers[0]}` : "Geen antwoord";
+    bannerText = answered ? `Jouw schatting: ${formatNumber(selectedAnswers[0])}` : "Geen antwoord";
     bannerClass = answered ? "correct" : "incorrect no-answer";
   }
 
@@ -42,7 +43,7 @@ function PlayerResultView({ questionResult, selectedAnswers, playerName, isOrder
         {bannerText}
         {me && answered && <span className="result-points">+{me.lastPoints ?? 0} punten</span>}
       </p>
-      <p className="result-card">Correct antwoord: <strong>{isOpen ? correctAnswers[0] : correctAnswers.join(", ")}</strong></p>
+      <p className="result-card">Correct antwoord: <strong>{isOpen ? correctAnswers[0] : isEstimate ? formatNumber(correctAnswers[0]) : correctAnswers.join(", ")}</strong></p>
       {me && (
         <div className="result-stats">
           <p className="result-card"><strong>{me.rank}e plek</strong></p>
