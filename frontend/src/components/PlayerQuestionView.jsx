@@ -1,5 +1,6 @@
 import { useState } from "react";
 import OrderAnswers from "./OrderAnswers";
+import { addThousandsDots } from "../utils/numberFormat";
 
 function PlayerQuestionView({ currentQuestion, onAnswer: send, jokersLeft }) {
   const [useJoker, setUseJoker] = useState(false);
@@ -28,13 +29,15 @@ function PlayerQuestionView({ currentQuestion, onAnswer: send, jokersLeft }) {
   }
 
   if (currentQuestion.estimate) {
+    // Punten zijn alleen voor het lezen: de server krijgt het getal zonder
+    const number = guess.replace(/[.\s]/g, "");
     return (
       <div className="player-game">
         <h2>{currentQuestion.text}</h2>
         {joker}
         <input type="text" inputMode="decimal" aria-label="Jouw schatting" placeholder="Jouw schatting"
-          value={guess} onChange={(e) => setGuess(e.target.value)} />
-        <button onClick={() => onAnswer([guess.trim()])} disabled={!/^-?\d+([.,]\d+)?$/.test(guess.trim())}>
+          value={guess} onChange={(e) => setGuess(addThousandsDots(e.target.value))} />
+        <button onClick={() => onAnswer([number])} disabled={!/^-?\d+(,\d+)?$/.test(number)}>
           Verstuur
         </button>
       </div>
